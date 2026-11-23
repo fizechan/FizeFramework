@@ -40,7 +40,7 @@ class ControllerHandle
      * @return bool
      * @throws ValidateException
      */
-    public function validate(array $data = null, $validate = null, array $message = [], bool $batch = false, bool $throw = true): bool
+    public function validate(?array $data = null, $validate = null, array $message = [], bool $batch = false, bool $throw = true): bool
     {
         if (is_null($data)) {
             $data = Request::post();
@@ -91,7 +91,7 @@ class ControllerHandle
      * @param string|null $url     回跳URL
      * @param int         $code    错误码
      */
-    public function success(string $message, string $url = null, int $code = 0)
+    public function success(string $message, ?string $url = null, int $code = 0)
     {
         if (Request::isAjax()) {
             $json = [
@@ -131,7 +131,7 @@ class ControllerHandle
      * @param array       $header 发送的Header信息
      * @throws HttpResponseException
      */
-    public function error($msg = '', int $code = 500, string $url = null, $data = '', int $wait = 3, array $header = [])
+    public function error($msg = '', int $code = 500, ?string $url = null, $data = '', int $wait = 3, array $header = [])
     {
         $type = $this->getResponseType();
         if (is_null($url)) {

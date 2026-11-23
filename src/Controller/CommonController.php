@@ -34,7 +34,7 @@ abstract class CommonController extends SimpleController
      * @param bool              $throw    验证不通过时是否抛出错误
      * @return bool
      */
-    protected function validate(array $data = null, $validate = null, array $message = [], bool $batch = false, bool $throw = true): bool
+    protected function validate(?array $data = null, $validate = null, array $message = [], bool $batch = false, bool $throw = true): bool
     {
         return $this->handle->validate($data, $validate, $message, $batch, $throw);
     }
@@ -49,7 +49,7 @@ abstract class CommonController extends SimpleController
      * @param int         $wait   跳转等待时间
      * @param array       $header 发送的 Header 信息
      */
-    protected function success($msg = '', $data = '', string $url = null, int $code = 0, int $wait = 3, array $header = [])
+    protected function success($msg = '', $data = '', ?string $url = null, int $code = 0, int $wait = 3, array $header = [])
     {
         $this->handle->success($msg, $data, $url, $code, $wait, $header);
     }
@@ -64,7 +64,7 @@ abstract class CommonController extends SimpleController
      * @param int         $wait   跳转等待时间
      * @param array       $header 发送的Header信息
      */
-    protected function error($msg = '', int $code = 500, string $url = null, $data = '', int $wait = 3, array $header = [])
+    protected function error($msg = '', int $code = 500, ?string $url = null, $data = '', int $wait = 3, array $header = [])
     {
         $this->handle->error($msg, $code, $url, $data, $wait, $header);
     }
