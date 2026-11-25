@@ -3,12 +3,12 @@
 
 namespace App\Tests\Controller;
 
-use Fize\Framework\Controller\Common;
+use Fize\Framework\Controller\CommonController;
 use Fize\View\View;
 use Fize\Web\Response;
 
 
-class Index extends Common
+class Index extends CommonController
 {
 
     public function index()

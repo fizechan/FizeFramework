@@ -2,9 +2,9 @@
 
 namespace App\Admin\Controller;
 
-use Fize\Framework\Controller\Common;
+use Fize\Framework\Controller\CommonController;
 
-class Test2 extends Common
+class Test2 extends CommonController
 {
 
     public function index()

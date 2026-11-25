@@ -2,6 +2,9 @@
 
 namespace Fize\Framework\Facade;
 
+/**
+ * 语言
+ */
 class Lang
 {
 

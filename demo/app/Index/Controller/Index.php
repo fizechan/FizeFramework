@@ -3,13 +3,13 @@
 namespace App\Index\Controller;
 
 use RuntimeException;
-use Fize\Framework\Controller\Common;
+use Fize\Framework\Controller\CommonController;
 use Fize\Framework\Facade\Config;
 use Fize\Framework\Facade\Db;
 use Fize\View\View;
 
 
-class Index extends Common
+class Index extends CommonController
 {
 
     public function index()

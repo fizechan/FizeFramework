@@ -4,11 +4,11 @@
 namespace App\Index\Controller;
 
 use Fize\Framework\App;
-use Fize\Framework\Controller\Common;
+use Fize\Framework\Controller\CommonController;
 use Fize\View\View;
 
 
-class TestView extends Common
+class TestView extends CommonController
 {
 
     public function index()

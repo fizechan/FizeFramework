@@ -5,6 +5,9 @@ namespace Fize\Framework\Facade;
 use Fize\Database\Core\Db as CoreDb;
 use Fize\Database\Db as FizeDb;
 
+/**
+ * 数据库
+ */
 class Db
 {
 

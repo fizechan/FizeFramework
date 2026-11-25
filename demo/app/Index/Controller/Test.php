@@ -4,10 +4,10 @@
 namespace App\Index\Controller;
 
 use Fize\Framework\App;
-use Fize\Framework\Controller\Common;
+use Fize\Framework\Controller\CommonController;
 
 
-class Test extends Common
+class Test extends CommonController
 {
     public function __construct()
     {

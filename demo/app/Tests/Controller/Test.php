@@ -3,10 +3,10 @@
 namespace App\Tests\Controller;
 
 use Exception;
-use Fize\Framework\Controller\Common;
+use Fize\Framework\Controller\CommonController;
 
 
-class Test extends Common
+class Test extends CommonController
 {
 
     public function tresult()
