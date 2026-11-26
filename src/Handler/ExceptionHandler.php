@@ -18,6 +18,7 @@ class ExceptionHandler implements ExceptionHandlerInterface
     /**
      * 执行
      * @param Throwable $exception 异常
+     * @todo 堆栈没有保存下来，不便于问题排查
      */
     public function run(Throwable $exception)
     {
