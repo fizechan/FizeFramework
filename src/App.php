@@ -18,7 +18,7 @@ use Fize\Framework\Middleware\MiddlewareInterface;
 use Fize\Framework\Middleware\MiddlewarePipeline;
 use Fize\IO\Directory;
 use Fize\IO\OB;
-use Fize\Log\Log;
+use Fize\Log\Logger;
 use Fize\View\View;
 use Fize\Web\Cookie;
 use Fize\Web\Request;
@@ -256,13 +256,13 @@ class App
         }
         new Cache($cache_config['handler'], $cache_config['config']);
 
-        $log_config = $this->config->get('log');  // Log 使用 Db 处理器时的默认配置
-        if ($log_config['handler'] == 'DataBase') {  // Log 使用 Db 处理器时的默认配置
-            if (empty($log_config['config']['database'])) {
-                $log_config['config']['database'] = $db_config;
+        $logger_config = $this->config->get('logger');  // Log 使用 Db 处理器时的默认配置
+        if ($logger_config['handler'] == 'DataBase') {  // Log 使用 Db 处理器时的默认配置
+            if (empty($logger_config['config']['database'])) {
+                $logger_config['config']['database'] = $db_config;
             }
         }
-        new Log($log_config['handler'], $log_config['config']);
+        new Logger($logger_config['handler'], $logger_config['config']);
 
         $session_config = $this->config->get('session');
         if ($session_config['save_handler']['type'] == 'DataBase') {  // Session 使用 Db 处理器时的默认配置

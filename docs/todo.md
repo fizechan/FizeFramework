@@ -34,13 +34,6 @@ Url::route('user.detail', ['id' => 42]);  // → /user/detail?id=42
 
 `Config::get()` 每次首次访问某配置文件都要读取并合并 4 层文件（框架 → 应用 → 公共模块 → 当前模块）。建议在 `runtime/` 下生成编译缓存：
 
-```php
-// runtime/config/app_Index.php — 合并后的完整配置
-return ['version' => '1.0', 'debug' => false, ...];
-```
-
-通过比较源文件 `filemtime` 与缓存文件时间戳决定是否重新编译。
-
 ### 5.2 路由规则预编译
 
 当路由规则较多时，每次请求都遍历正则匹配成本高。建议：
@@ -86,14 +79,6 @@ protected function result(array $data, string $message = null, int $code = 0, in
 
 ## 七、测试改进
 
-### 7.1 测试中状态隔离
-
-**现状**: `Root` / `Config` / `Url` 已无类级静态业务状态，测试可独立 `new`。剩余泄漏在 `App` 的 module/controller/action/`$instance` 等静态字段。
-
-**建议**:
-- 每个测试方法在 `setUp()` 中重置 `App` 静态状态，或每用例独立 `new App(...)`
-- 使用 `@runInSeparateProcess` 隔离无法重置的测试
-
 ### 7.2 补充边界用例测试
 
 | 测试场景 | 说明 |
@@ -106,23 +91,3 @@ protected function result(array $data, string $message = null, int $code = 0, in
 | `convertQuery` 边界 | 空字符串、缺少 `=`、值含 `=` 号的情况 |
 
 ---
-
-## 八、工程化
-
-### 8.1 提升 PHP 最低版本要求
-
-当前要求 `PHP >= 7.0.0`（2019年已EOL）。建议：
-- 提升至 `PHP >= 7.4` 以使用箭头函数、属性类型声明、空合并赋值
-- 或提升至 `PHP >= 8.0` 以使用联合类型、命名参数、`match` 表达式、Attributes
-
-### 8.2 代码规范化配置
-
-建议新增以下工程化配置文件：
-
-| 文件 | 用途 |
-|------|------|
-| `.editorconfig` | 统一编辑器行为（缩进、编码、换行符） |
-| `phpcs.xml` | PHP CodeSniffer 规则定义 |
-| `phpstan.neon` | PHPStan 静态分析配置 |
-| `phpunit.xml` | PHPUnit 测试配置（测试套件、覆盖率） |
-| `.github/workflows/ci.yml` | GitHub Actions CI 流水线 |

@@ -3,7 +3,7 @@
 
 namespace Fize\Framework\Handler;
 
-use Fize\Log\Log;
+use Fize\Framework\Facade\Logger;
 use Fize\View\ViewFactory;
 use Fize\Web\Response;
 
@@ -23,7 +23,7 @@ class ErrorHandler implements ErrorHandlerInterface
      */
     public function run(int $errno, string $errstr, ?string $errfile = null, int $errline = 0): bool
     {
-        Log::error("[$errno]$errstr : $errfile Line: $errline");
+        Logger::error("[$errno]$errstr : $errfile Line: $errline");
         $appdir = dirname(__FILE__, 3) . '/app';
         $view = ViewFactory::create('PHP', ['view' => $appdir . '/view']);
         $view->assign('errno', $errno);

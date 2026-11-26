@@ -3,7 +3,7 @@
 namespace Fize\Framework\Handler;
 
 use Fize\Framework\App;
-use Fize\Log\Log;
+use Fize\Framework\Facade\Logger;
 
 /**
  * 结束处理器
@@ -18,7 +18,7 @@ class ShutdownHandler implements ShutdownHandlerInterface
         $app = App::getInstance();
         $debug = $app->boot->get('debug');
         if ($debug) {
-            Log::info('耗时：' . App::timeTaken());
+            Logger::info('耗时：' . App::timeTaken());
         }
     }
 }

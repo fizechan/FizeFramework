@@ -18,7 +18,7 @@ class ControllerHandle
      * 是否批量验证
      * @var bool
      */
-    protected $batchValidate = false;
+    protected bool $batchValidate = false;
 
     /**
      * 构造方法

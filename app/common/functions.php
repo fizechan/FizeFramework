@@ -6,6 +6,10 @@ use Fize\Framework\App;
 use Fize\Framework\Facade\Config;
 use Fize\Framework\Facade\Db;
 use Fize\Framework\Facade\Env;
+use Fize\Framework\Facade\Lang;
+use Fize\Framework\Facade\Logger;
+use Fize\Web\Cookie;
+use Fize\Web\Session;
 
 /**
  * 当前应用
@@ -19,7 +23,8 @@ function app(): App
 
 function cache()
 {
-
+    Cache::set();
+    Cache::get();
 }
 
 /**
@@ -36,7 +41,8 @@ function config(string $name, ?string $key = null, $default = null)
 
 function cookie()
 {
-
+    Cookie::set();
+    Cookie::get();
 }
 
 /**
@@ -65,17 +71,24 @@ function env(?string $name = null, $default = null)
 
 function lang()
 {
-
+    return Lang::get();
 }
 
-function loger()
+/**
+ * 记录日志
+ * @param string $level   日志级别
+ * @param string $message 日志内容
+ * @param array  $context 占位符内容
+ */
+function logger(string $level, string $message, array $context = [])
 {
-
+    Logger::log($level, $message, $context);
 }
 
 function session()
 {
-
+    Session::set();
+    Session::get();
 }
 
 function url()
@@ -85,5 +98,5 @@ function url()
 
 function view()
 {
-    
+
 }

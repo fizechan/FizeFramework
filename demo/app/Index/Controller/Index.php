@@ -23,6 +23,8 @@ class Index extends CommonController
         View::assign('title', 'Hello FizeFramework.');
         View::assign('body', 'This is a Demo for FizeFramework.');
 
+        logger('debug', "测试写入日志");
+
         return View::render();
     }
 

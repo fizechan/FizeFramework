@@ -4,7 +4,7 @@ namespace Fize\Framework\Handler;
 
 use Fize\Exception\HttpException\HttpResponseException;
 use Fize\Exception\NotFoundException\PageNotFoundException;
-use Fize\Log\Log;
+use Fize\Framework\Facade\Logger;
 use Fize\View\ViewFactory;
 use Fize\Web\Response;
 use Throwable;
@@ -25,14 +25,14 @@ class ExceptionHandler implements ExceptionHandlerInterface
             $response = $exception->getResponse();
             $response->send();
         } elseif ($exception instanceof PageNotFoundException) {
-            Log::notice("[404]Not Found：{$exception->path()}。");
+            Logger::notice("[404]Not Found：{$exception->path()}。");
             $appdir = dirname(__FILE__, 3) . '/app';
             $view = ViewFactory::create('PHP', ['view' => $appdir . '/view']);
             $view->assign('exception', $exception);
             $response = Response::html($view->render('404'));
             $response->withStatus(404)->send();
         } else {
-            Log::error("[{$exception->getCode()}]{$exception->getMessage()} : {$exception->getFile()} Line: {$exception->getLine()}");
+            Logger::error("[{$exception->getCode()}]{$exception->getMessage()} : {$exception->getFile()} Line: {$exception->getLine()}");
             $appdir = dirname(__FILE__, 3) . '/app';
             $view = ViewFactory::create('PHP', ['view' => $appdir . '/view']);
             $view->assign('exception', $exception);

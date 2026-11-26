@@ -7,5 +7,8 @@ namespace Fize\Framework\Facade;
  */
 class Lang
 {
+    public static function get()
+    {
 
+    }
 }
