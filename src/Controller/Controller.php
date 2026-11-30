@@ -3,6 +3,7 @@
 namespace Fize\Framework\Controller;
 
 use Fize\Exception\HttpException\HttpResponseException;
+use Fize\Framework\App;
 use Fize\Security\Validator;
 use Fize\View\View;
 use Fize\View\ViewFactory;

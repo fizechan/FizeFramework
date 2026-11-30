@@ -36,7 +36,6 @@ src/
 ├── Container.php           # PSR-11 容器
 ├── Env.php                 # 环境变量（.env、$_ENV、getenv）
 ├── Route.php               # 占位符路由（请求解析 / URL 生成）
-├── Url.php                 # 正则路由（已标记 deprecated，不参与请求流程）
 ├── Lang.php / Facade.php
 ├── Controller/             # Controller、SimpleController、CommonController、ControllerHandle
 ├── Middleware/             # MiddlewareInterface、MiddlewarePipeline
@@ -44,10 +43,10 @@ src/
 ├── Exception/              # Module/Controller/Action/Container 相关异常
 └── Facade/                 # App、Config、Db、Env、Lang、Logger、View
 app/
-├── common/                 # functions.php（助手函数）、constants.php（FIZE_* 常量）、interiors.php
+├── common/                 # functions.php（助手函数）、constants.php（FIZE_* 常量）、interiors.php（内部函数）
 ├── config/                 # 框架默认配置
 ├── lang/                   # 语言包
-├── route/                  # 路由定义（预留）
+├── route/                  # 公共及模块路由定义
 └── view/                   # 内置视图：handler_error、handler_exception、msg_success、msg_error、page_404
 ```
 
@@ -72,11 +71,12 @@ project/
 │   ├── middleware.php
 │   ├── request.php
 │   ├── session.php
-│   ├── url.php
+│   ├── route.php           # 路由参数
 │   ├── validator.php
 │   ├── view.php
 │   ├── common/             # 公共配置，覆盖应用配置
 │   └── Index/              # 模块配置，覆盖公共配置
+├── route/                  # Common.php 和 {模块名}.php 路由定义
 ├── runtime/                # 运行时目录（缓存、日志、编译视图）
 ├── public/
 │   └── index.php           # 入口文件
@@ -142,36 +142,33 @@ Apache 示例（`public/.htaccess`）：
 
 ## 路由
 
-URL 格式为 `/模块/控制器/操作`。路由来源：
+默认从 `PATH_INFO` 读取请求路径。需要从查询参数读取时，在项目 `config/route.php` 设置 `'get_key' => '_r'`，即可使用 `index.php?_r=/news/42.html`。该配置默认为空；指定的参数缺省时仍读取 `PATH_INFO`。
 
-1. GET 参数 `route_key`（默认 `_r`）
-2. `PATH_INFO`
+框架和项目的 `route/` 目录存放规则，每个文件直接返回「对外路径模板 => 实际路由」数组。加载顺序为框架 `Common.php`、项目 `Common.php`、框架 `{模块名}.php`、项目 `{模块名}.php`。文件可省略，后加载的同名模板覆盖先前定义。
 
-请求路径交由 `Route` 按 `config/url.php` 的 `routes` 匹配：键为对外 URL 模式，值为实际路由，`<name>` 占位符捕获到的值会写入 `$_GET`，可直接用于操作参数绑定。
+自动模块模式下，把隐藏模块名的别名放在 `Common.php`。框架先用公共规则识别模块，未匹配时取路径首段，空路径使用默认模块。固定模块模式加载公共规则和指定模块规则，关闭模块时只加载公共规则。模块文件名应与模块目录大小写一致。
 
 ```php
-// config/url.php
+// demo/route/Common.php
 return [
-    'routes' => [
-        '/news/<id>'                  => '/index/news/details',
-        '/event/<year>/<month>/<day>' => '/index/event/detail',
-        '/mp/<part>'                  => '/admin/<part>',
-    ],
+    '/news/title110'  => '/Index/news/details?id=110',
+    '/news/{id}.html' => '/Index/news/details',
+    '/mp/{part}'      => '/Admin/{part}',
 ];
 ```
 
-访问 `/news/42` 时实际路由为 `/index/news/details`，`$_GET['id']` 为 `42`，控制器方法 `details($id)` 可直接接收。规则按配置顺序从上到下匹配，命中即停止；目标路由也可以携带固定查询参数（如 `/index/news/details?id=110`）。
+请求按规则顺序匹配，未命中时使用原路径。访问 `/news/42.html?id=9` 时，操作 `News::details($id)` 接收 `42`。捕获的路径参数覆盖同名查询参数，目标路由中的固定查询参数优先级最高。
 
-生成 URL：
+在控制器中，可按实际路由或对外模板生成链接。按实际路由生成时，选取第一条占位符齐全且固定参数吻合的规则。已消费的参数用于生成路径，其余参数附加到查询字符串。
 
 ```php
-$url = $this->app->route->create('/index/news/details', ['id' => 42]); // /news/42
-$url = $this->app->route->create('/news/<id>', ['id' => 42]);          // /news/42
+$route = $this->app->route;
+$route->create('/Index/news/details', ['id' => 42]);         // /news/42.html
+$route->create('/Index/news/details', ['id' => 110]);        // /news/title110
+$route->create('/news/{id}.html', ['id' => 42, 'page' => 2]); // /news/42.html?page=2
 ```
 
-`Route` 同时注册在容器中：`$app->container()->get(\Fize\Framework\Route::class)`。未命中任何模式时按普通路径附加查询参数。
-
-> `Url` 类（正则 `rules`）已标记 `@deprecated`，不再参与 `App` 的请求解析，请使用 `Route` 与 `routes` 配置。
+按实际路由生成时，找不到可用规则会返回普通路径及查询字符串。显式传入模板但缺少占位参数时会抛出 `InvalidArgumentException`。也可从容器获取同一路由实例 `$app->container()->get(\Fize\Framework\Route::class)`。
 
 ## 配置系统
 
@@ -212,7 +209,6 @@ $version = config('app.version');  // 助手函数
 | `view_dir` | 视图文件夹 | `View` |
 | `module` | `true` 自动判断模块，`false` 关闭模块，字符串指定模块 | `true` |
 | `default_module` | 默认模块 | `Index` |
-| `route_key` | 兼容模式路由 GET 参数名 | `_r` |
 | `debug` | 是否调试模式 | `false` |
 
 ```php

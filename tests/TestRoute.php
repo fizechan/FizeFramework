@@ -1,66 +1,58 @@
 <?php
 
+namespace Tests;
 
-use Fize\Framework\Url;
+use Fize\Framework\Route;
+use InvalidArgumentException;
 use PHPUnit\Framework\TestCase;
 
 class TestRoute extends TestCase
 {
-    /**
-     * @var Url
-     */
-    protected $url;
+    private Route $route;
+    private array $get;
 
     protected function setUp(): void
     {
+        $this->get = $_GET;
         $_GET = [];
-        $this->url = new Url([
-            'rules' => [
-                'news/title110'                                              => 'index/news/details?id=110',
-                'news/(?<id>\d+)'                                            => 'index/news/details',
-                'event/(?<year>\d+)/(?<month>\d+)/(?<day>\d+)/(?<title>\S*)' => 'index/event/detail',
-                'event2/(?<year>\d+)/(?<month>\d+)/(?<day>\d+)/(?:/?\S*)'    => 'index/event2/detail',
-            ],
+        $this->route = new Route([
+            '/news/title110' => '/Index/news/details?id=110',
+            '/news/{id}.html' => '/Index/news/details',
+            '/mp/{part}' => '/Admin/{part}',
         ]);
     }
 
-    public function testParse()
+    protected function tearDown(): void
     {
-        self::assertEquals('index/news/details', $this->url->parse('news/title110'));
-        self::assertEquals('110', $_GET['id']);
+        $_GET = $this->get;
+    }
 
-        self::assertEquals('index/news/details', $this->url->parse('news/13'));
-        self::assertEquals('13', $_GET['id']);
-
-        self::assertEquals('index/event/detail', $this->url->parse('event/2019/10/08/thisistitle'));
-        self::assertEquals('thisistitle', $_GET['title']);
-
-        self::assertEquals('index/event2/detail', $this->url->parse('event2/2019/10/08/thisistitle'));
-
-        self::assertEquals('news2/title110', $this->url->parse('news2/title110'));
+    public function testParsePrecedence()
+    {
+        self::assertSame('/Index/news/details', $this->route->parse('/news/42.html?id=3&q=test'));
+        self::assertSame('42', $_GET['id']);
+        self::assertSame('test', $_GET['q']);
+        $this->route->parse('/news/title110?id=5');
+        self::assertSame('110', $_GET['id']);
+        self::assertSame('/Admin/list', $this->route->parse('/mp/list'));
+        self::assertSame('/news/42xhtml', $this->route->parse('/news/42xhtml'));
     }
 
     public function testCreate()
     {
-        self::assertEquals('news/title110', $this->url->create('index/news/details?id=110'));
-        self::assertEquals('news/111', $this->url->create('index/news/details', ['id' => '111']));
-        self::assertEquals('event/2019/10/08/', $this->url->create('index/event/detail', [
-            'year'  => '2019',
-            'month' => '10',
-            'day'   => '08',
-        ]));
-        self::assertEquals('event2/2019/10/08/', $this->url->create('index/event2/detail', [
-            'year'  => '2019',
-            'month' => '10',
-            'day'   => '08',
-        ]));
-        self::assertEquals(
-            'index/event3/detail?year=2019&month=10&day=08',
-            $this->url->create('index/event3/detail', [
-                'year'  => '2019',
-                'month' => '10',
-                'day'   => '08',
-            ])
-        );
+        self::assertSame('/news/title110', $this->route->create('/Index/news/details', ['id' => 110]));
+        self::assertSame('/news/42.html', $this->route->create('/Index/news/details', ['id' => 42]));
+        self::assertSame('/Index/news/details?q=test', $this->route->create('/Index/news/details', ['q' => 'test']));
+        $url = $this->route->create('/news/{id}.html', ['id' => '中文 空格', 'q' => '更多 结果']);
+        self::assertSame('/news/' . rawurlencode('中文 空格') . '.html', explode('?', $url)[0]);
+        self::assertSame('/Index/news/details', $this->route->parse($url));
+        self::assertSame('中文 空格', $_GET['id']);
+        self::assertSame('更多 结果', $_GET['q']);
+    }
+
+    public function testMissingExplicitPlaceholder()
+    {
+        $this->expectException(InvalidArgumentException::class);
+        $this->route->create('/news/{id}.html');
     }
 }

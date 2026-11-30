@@ -67,14 +67,14 @@ class App
     public Route $route;
 
     /**
-     * @var string|null 当前实际路由
+     * @var string 当前实际路由
      */
-    protected $routePath;
+    protected string $routePath;
 
     /**
-     * @var string 当前分组
+     * @var string|null 当前分组
      */
-    protected static string $module;
+    protected static ?string $module;
 
     /**
      * @var string 当前控制器
@@ -143,35 +143,16 @@ class App
     }
 
     /**
-     * 获取实际路由地址
-     * @return string
+     * 加载框架和项目的同一组路由定义
      */
-    protected function getRoute()
+    protected function loadRouteRules(string $name): void
     {
-        if ($this->routePath !== null) {
-            return $this->routePath;
-        }
-        $route_key = $this->boot->get('route_key');
-        if (isset($_GET[$route_key])) {
-            $route = Request::get($route_key);
-        } else {
-            $route = Request::server('PATH_INFO') ?? '';
-        }
-        $route = $this->route->parse($route);
-        if ($route) {
-            // 删除第一个字符'/'
-            if (substr($route, 0, 1) === '/') {
-                $route = substr($route, 1);
+        foreach ([dirname(__DIR__) . '/app/route', $this->boot->rootPath() . '/route'] as $dir) {
+            $file = $dir . '/' . $name . '.php';
+            if (is_file($file)) {
+                $this->route->addRules(require $file);
             }
-            // 删除最后一个字符'/'
-            if (substr($route, -1) === '/') {
-                $route = substr($route, 0, -1);
-            }
-        } else {
-            $route = '';
         }
-        $this->routePath = $route;
-        return $this->routePath;
     }
 
     /**
@@ -201,10 +182,17 @@ class App
         $this->config = new Config($this->boot->configPath());
         $this->container->set(Config::class, $this->config);
 
-        $this->route = new Route($this->config->get('route'));
+        $this->route = new Route();
         $this->container->set(Route::class, $this->route);
 
-        $this->checkModule();
+        $this->loadRouteRules('Common');
+        $key = $this->config->get('route', 'get_key');
+        $url = $key !== '' && isset($_GET[$key]) ? $_GET[$key] : ($_SERVER['PATH_INFO'] ?? '');
+        $this->checkModule($url);
+        if (self::$module !== null) {
+            $this->loadRouteRules(self::$module);
+        }
+        $this->routePath = trim($this->route->parse($url), '/');
         $this->config->setModule(self::$module);
 
         self::$instance = $this;
@@ -324,12 +312,12 @@ class App
     /**
      * 检测并确定模块
      */
-    protected function checkModule()
+    protected function checkModule(string $url)
     {
         if ($this->boot->get('module') === false) {  // 不使用分组
             self::$module = null;
         } elseif ($this->boot->get('module') === true) {  // 自动判断分组
-            $route = $this->getRoute();
+            $route = trim($this->route->resolvePath($url), '/');
             if ($route) {
                 $routes = explode('/', $route);
                 self::$module = $routes[0];
@@ -340,7 +328,7 @@ class App
             self::$module = $this->boot->get('module');
         }
         $path = $this->boot->appPath() . '/' . self::$module;
-        if (self::$module && !Directory::exists($path)) {
+        if (self::$module !== null && (!preg_match('/^\w+$/uD', self::$module) || !Directory::exists($path))) {
             throw new ModuleNotFoundException(self::$module, $path);
         }
     }
@@ -379,7 +367,7 @@ class App
     protected function check()
     {
         $config_controller = $this->config->get('controller');
-        $route = $this->getRoute();
+        $route = $this->routePath;
 
         if ($route) {
             $routes = explode('/', $route);

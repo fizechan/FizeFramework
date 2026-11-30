@@ -6,6 +6,8 @@ use Fixture\Index\Controller\Index;
 use Fize\Framework\App;
 use PHPUnit\Framework\TestCase;
 
+require_once __DIR__ . '/fixtures/FixtureApp.php';
+
 class TestController extends TestCase
 {
     /**
@@ -24,13 +26,11 @@ class TestController extends TestCase
         while (ob_get_level() > $this->obLevel) {
             ob_end_clean();
         }
-        restore_error_handler();
-        restore_exception_handler();
     }
 
     public function testBindAppAndConfigAccess()
     {
-        $app = new App([
+        $app = new FixtureApp([
             'root_path' => dirname(__DIR__) . '/tests/fixtures',
             'app_dir'   => 'Fixture',
             'module'    => 'Index',

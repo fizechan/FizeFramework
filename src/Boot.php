@@ -39,7 +39,6 @@ class Boot
             'view_dir'       => 'View',        // 视图文件夹
             'module'         => true,          // true表示开启分组并自动判断，false表示关闭分组，字符串表示指定分组
             'default_module' => 'Index',       // 开启分组时的默认分组
-            'route_key'      => '_r',          // 兼容模式路由GET参数名
             'debug'          => false,         // 是否调试模式
         ];
         $cfg = array_merge($defaultCfg, $cfg);

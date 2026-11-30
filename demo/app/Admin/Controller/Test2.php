@@ -10,7 +10,7 @@ class Test2 extends CommonController
     public function index()
     {
         var_dump($_GET);
-        $url = $this->app->route->create('/admin/Test2/test', ['name' => 'cfz']);
+        $url = $this->app->route->create('/Admin/Test2/test', ['name' => 'cfz']);
         var_dump($url);
         echo 'admin/Test2/index';
     }

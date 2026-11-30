@@ -2,260 +2,158 @@
 
 namespace Fize\Framework;
 
+use InvalidArgumentException;
+
 /**
- * 路由
+ * 伪静态路由解析与链接生成
  */
 class Route
 {
+    private const PLACEHOLDER = '/\{([a-zA-Z_][a-zA-Z0-9_]*)\}/';
 
-    /**
-     * @var array 路由配置
-     */
-    protected array $config;
+    /** @var array 对外路径模板 => 实际路由 */
+    private $rules;
 
-    /**
-     * 根据配置初始化
-     * @param array $config 路由配置
-     */
-    public function __construct(array $config = [])
+    public function __construct(array $rules = [])
     {
-        $this->config = $config;
+        $this->rules = $rules;
     }
 
-    /**
-     * 解析查询字符串
-     * @param string $query
-     * @return array
-     */
-    private function parseQuery(string $query): array
+    /** 加载后续定义，同名模板覆盖之前的定义。 */
+    public function addRules(array $rules): void
     {
-        $params = [];
-        parse_str($query, $params);
-        return $params;
+        $this->rules = array_replace($this->rules, $rules);
     }
 
-    /**
-     * 解析伪静态URL并返回实际路由
-     *
-     * 配置中键为对外 URL 模式，值为实际路由；模式中的 <name> 占位符会捕获并写入 $_GET。
-     * @param string $url 请求URL
-     * @return string 实际路由
-     */
+    /** 预匹配路径，用于确定模块。 */
+    public function resolvePath(string $url): string
+    {
+        return $this->resolve($url)[0];
+    }
+
+    /** 解析请求，将查询、占位符及规则固定参数写入 GET。 */
     public function parse(string $url): string
     {
-        $request = parse_url($url);
-        $requestPath = $request['path'] ?? '';
-        $requestParams = isset($request['query']) ? $this->parseQuery($request['query']) : [];
-
-        foreach ($this->config['routes'] ?? [] as $pattern => $target) {
-            $patternPath = parse_url((string)$pattern, PHP_URL_PATH) ?: (string)$pattern;
-            $captures = [];
-            if (!$this->matchPath($patternPath, $requestPath, $captures)) {
-                continue;
-            }
-
-            $targetUrl = parse_url($target);
-            $targetPath = $targetUrl['path'] ?? '';
-            $targetParams = isset($targetUrl['query']) ? $this->parseQuery($targetUrl['query']) : [];
-            $params = array_merge($requestParams, $captures);
-
-            $resolvedPath = $this->replacePathPlaceholders($targetPath, $captures);
-
-            foreach ($targetParams as $key => $value) {
-                if (is_string($value) && $this->isPlaceholder($value)) {
-                    $name = substr($value, 1, -1);
-                    if (array_key_exists($name, $params)) {
-                        $params[$key] = $params[$name];
-                    }
-                } else {
-                    $params[$key] = $value;
-                }
-            }
-
-            $_GET = array_merge($_GET, $params);
-            return $resolvedPath;
-        }
-
-        $_GET = array_merge($_GET, $requestParams);
-        return $requestPath;
+        [$path, $params] = $this->resolve($url);
+        $_GET = array_replace($_GET, $params);
+        return $path;
     }
 
-    /**
-     * 根据路由名称或实际路由生成URL
-     * @param string $name   路由名称、URL 模式或实际路由
-     * @param array  $params 参数
-     * @return string
-     */
-    public function create(string $name, array $params = []): string
+    private function resolve(string $url): array
     {
-        $routes = $this->config['routes'] ?? [];
-        $pattern = $this->findPattern($name, $routes, $params);
-        if ($pattern === null) {
-            return $this->appendQuery($name, $params);
+        $path = parse_url($url, PHP_URL_PATH) ?? '';
+        parse_str(parse_url($url, PHP_URL_QUERY) ?? '', $query);
+        foreach ($this->rules as $pattern => $target) {
+            $captures = $this->matchPath($pattern, $path);
+            if ($captures === null) {
+                continue;
+            }
+            [$targetPath, $fixed] = $this->splitTarget($target);
+            $path = preg_replace_callback(self::PLACEHOLDER, static function ($match) use ($captures) {
+                return $captures[$match[1]] ?? $match[0];
+            }, $targetPath);
+            return [$path, array_replace($query, $captures, $fixed)];
         }
+        return [$path, $query];
+    }
 
-        $targetUrl = parse_url($routes[$pattern]);
-        $targetParams = isset($targetUrl['query']) ? $this->parseQuery($targetUrl['query']) : [];
-        foreach ($targetParams as $key => $value) {
-            if (is_string($value) && $this->isPlaceholder($value)) {
-                $name = substr($value, 1, -1);
-                if (array_key_exists($name, $params)) {
-                    $params[$key] = $params[$name];
-                    if ($key !== $name) {
-                        unset($params[$name]);
-                    }
-                }
+    /** 转义模板的固定部分，占位符仅匹配一个非空路径片段。 */
+    private function matchPath(string $template, string $path): ?array
+    {
+        $parts = preg_split(self::PLACEHOLDER, trim($template, '/'), -1, PREG_SPLIT_DELIM_CAPTURE);
+        $regex = '';
+        $names = [];
+        foreach ($parts as $index => $part) {
+            if ($index % 2 === 0) {
+                $regex .= preg_quote($part, '~');
+            } else {
+                $names[] = $part;
+                $regex .= '([^/]+?)';
             }
         }
+        if (!preg_match('~^' . $regex . '$~D', trim($path, '/'), $matches)) {
+            return null;
+        }
+        $values = [];
+        foreach ($names as $index => $name) {
+            $value = rawurldecode($matches[$index + 1]);
+            if (isset($values[$name]) && $values[$name] !== $value) {
+                return null;
+            }
+            $values[$name] = $value;
+        }
+        return $values;
+    }
 
-        $path = $this->replacePlaceholders($pattern, $params);
+    private function splitTarget(string $target): array
+    {
+        $parts = explode('?', $target, 2);
+        parse_str($parts[1] ?? '', $fixed);
+        return [$parts[0], $fixed];
+    }
 
+    /** 根据实际路由或明确指定的对外模板生成链接。 */
+    public function create(string $name, array $params = []): string
+    {
+        [$path, $query] = $this->splitTarget($name);
+        $params = array_replace($query, $params);
+        if (isset($this->rules[$path])) {
+            [, $fixed] = $this->splitTarget($this->rules[$path]);
+            $url = $this->render($path, $params, $fixed);
+            if ($url === null) {
+                throw new InvalidArgumentException("路由参数缺失或与规则冲突：{$path}");
+            }
+            return $url;
+        }
+
+        foreach ($this->rules as $pattern => $target) {
+            [$targetPath, $fixed] = $this->splitTarget($target);
+            $captures = $this->matchPath($targetPath, $path);
+            if ($captures === null || array_diff_key($fixed, $params)) {
+                continue;
+            }
+            if (!$this->includes($params, array_intersect_key($captures, $params))) {
+                continue;
+            }
+            $url = $this->render($pattern, array_replace($params, $captures), $fixed);
+            if ($url !== null) {
+                return $url;
+            }
+        }
         return $this->appendQuery($path, $params);
     }
 
-    /**
-     * 查找与目标路由匹配的 URL 模式
-     * @param string $name   路由名称、URL 模式或实际路由
-     * @param array  $routes 路由配置
-     * @param array  $params 参数
-     * @return string|null
-     */
-    private function findPattern(string $name, array $routes, array $params): ?string
+    private function includes(array $params, array $required): bool
     {
-        if (array_key_exists($name, $routes)) {
-            return $name;
-        }
-
-        $searchPath = parse_url($name, PHP_URL_PATH) ?: $name;
-        $fallback = null;
-        foreach ($routes as $pattern => $target) {
-            if ($target === $name) {
-                return (string)$pattern;
-            }
-            $targetPath = parse_url($target, PHP_URL_PATH) ?: '';
-            if ($targetPath !== $searchPath) {
-                continue;
-            }
-            if ($fallback === null) {
-                $fallback = (string)$pattern;
-            }
-            if ($params && $this->patternHasParam((string)$pattern, $params)) {
-                return (string)$pattern;
-            }
-        }
-
-        return $fallback;
-    }
-
-    /**
-     * 判断 URL 模式是否包含指定参数对应的占位符
-     * @param string $pattern URL 模式
-     * @param array  $params  参数
-     * @return bool
-     */
-    private function patternHasParam(string $pattern, array $params): bool
-    {
-        foreach (explode('/', $pattern) as $part) {
-            if ($this->isPlaceholder($part) && array_key_exists(substr($part, 1, -1), $params)) {
-                return true;
-            }
-        }
-        return false;
-    }
-
-    /**
-     * 匹配模板路径并提取占位参数
-     * @param string $template
-     * @param string $path
-     * @param array $captures
-     * @return bool
-     */
-    private function matchPath(string $template, string $path, array &$captures): bool
-    {
-        $templateParts = explode('/', trim($template, '/'));
-        $pathParts = explode('/', trim($path, '/'));
-        if (count($templateParts) !== count($pathParts)) {
-            return false;
-        }
-
-        foreach ($templateParts as $index => $part) {
-            if ($this->isPlaceholder($part)) {
-                $captures[substr($part, 1, -1)] = rawurldecode($pathParts[$index]);
-            } elseif ($part !== $pathParts[$index]) {
+        foreach ($required as $key => $value) {
+            if (!isset($params[$key]) || !is_scalar($params[$key]) || (string)$params[$key] !== $value) {
                 return false;
             }
         }
         return true;
     }
 
-    /**
-     * 判断字符串是否为占位符
-     * @param mixed $value
-     * @return bool
-     */
-    private function isPlaceholder($value): bool
+    private function render(string $pattern, array $params, array $fixed): ?string
     {
-        return is_string($value) && strlen($value) >= 3 && $value[0] === '<' && substr($value, -1) === '>';
+        if (!$this->includes($params, array_intersect_key($fixed, $params))) {
+            return null;
+        }
+        preg_match_all(self::PLACEHOLDER, $pattern, $matches, PREG_SET_ORDER);
+        $replacements = [];
+        $remaining = array_diff_key($params, $fixed);
+        foreach ($matches as [$token, $key]) {
+            if (!isset($params[$key]) || !is_scalar($params[$key]) || (string)$params[$key] === '') {
+                return null;
+            }
+            $replacements[$token] = rawurlencode((string)$params[$key]);
+            unset($remaining[$key]);
+        }
+        return $this->appendQuery(strtr($pattern, $replacements), $remaining);
     }
 
-    /**
-     * 替换路径中的占位符并移除已消费参数
-     * @param string $path
-     * @param array $params
-     * @return string
-     */
-    private function replacePlaceholders(string $path, array &$params): string
+    private function appendQuery(string $path, array $params): string
     {
-        $parts = explode('/', $path);
-        foreach ($parts as &$part) {
-            if (!$this->isPlaceholder($part)) {
-                continue;
-            }
-            $name = substr($part, 1, -1);
-            if (!array_key_exists($name, $params)) {
-                continue;
-            }
-            $part = rawurlencode((string)$params[$name]);
-            unset($params[$name]);
-        }
-        unset($part);
-        return implode('/', $parts);
-    }
-
-    /**
-     * 使用捕获值替换目标路径中的占位符
-     * @param string $path
-     * @param array $captures
-     * @return string
-     */
-    private function replacePathPlaceholders(string $path, array $captures): string
-    {
-        $parts = explode('/', $path);
-        foreach ($parts as &$part) {
-            if (!$this->isPlaceholder($part)) {
-                continue;
-            }
-            $name = substr($part, 1, -1);
-            if (array_key_exists($name, $captures)) {
-                $part = $captures[$name];
-            }
-        }
-        unset($part);
-        return implode('/', $parts);
-    }
-
-    /**
-     * 将未消费参数附加到URL
-     * @param string $url
-     * @param array $params
-     * @return string
-     */
-    private function appendQuery(string $url, array $params): string
-    {
-        if (!$params) {
-            return $url;
-        }
-        $separator = strpos($url, '?') === false ? '?' : '&';
-        return $url . $separator . http_build_query($params);
+        $query = http_build_query($params, '', '&', PHP_QUERY_RFC3986);
+        return $query === '' ? $path : $path . '?' . $query;
     }
 }
