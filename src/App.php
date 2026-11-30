@@ -62,14 +62,14 @@ class App
     protected Container $container;
 
     /**
-     * @var Url
+     * @var Route
      */
-    public $url;
+    public Route $route;
 
     /**
-     * @var string|null 当前路由
+     * @var string|null 当前实际路由
      */
-    protected $route;
+    protected $routePath;
 
     /**
      * @var string 当前分组
@@ -101,6 +101,7 @@ class App
      *
      * 在此执行所有准备流程。
      * @param array $cfg 环境配置
+     * @throws ReflectionException
      */
     public function __construct(array $cfg = [])
     {
@@ -144,12 +145,11 @@ class App
     /**
      * 获取实际路由地址
      * @return string
-     * @deprecated 将弃用，改用 Route
      */
     protected function getRoute()
     {
-        if ($this->route !== null) {
-            return $this->route;
+        if ($this->routePath !== null) {
+            return $this->routePath;
         }
         $route_key = $this->boot->get('route_key');
         if (isset($_GET[$route_key])) {
@@ -157,19 +157,21 @@ class App
         } else {
             $route = Request::server('PATH_INFO') ?? '';
         }
-        $route = $this->url->parse($route);
+        $route = $this->route->parse($route);
         if ($route) {
             // 删除第一个字符'/'
-            $route = substr($route, 1);
+            if (substr($route, 0, 1) === '/') {
+                $route = substr($route, 1);
+            }
             // 删除最后一个字符'/'
-            if (substr($route, -1) == '/') {
+            if (substr($route, -1) === '/') {
                 $route = substr($route, 0, -1);
             }
         } else {
             $route = '';
         }
-        $this->route = $route;
-        return $this->route;
+        $this->routePath = $route;
+        return $this->routePath;
     }
 
     /**
@@ -199,8 +201,8 @@ class App
         $this->config = new Config($this->boot->configPath());
         $this->container->set(Config::class, $this->config);
 
-        $this->url = new Url($this->config->get('url'));
-        $this->container->set(Url::class, $this->url);
+        $this->route = new Route($this->config->get('route'));
+        $this->container->set(Route::class, $this->route);
 
         $this->checkModule();
         $this->config->setModule(self::$module);
@@ -281,6 +283,7 @@ class App
 
     /**
      * 接管异常处理
+     * @throws ReflectionException
      */
     protected function setHandler()
     {

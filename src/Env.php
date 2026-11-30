@@ -97,7 +97,6 @@ class Env implements ArrayAccess
      * @param string|array $env   环境变量
      * @param mixed        $value 值
      * @return void
-     * @deprecated 不建议使用！
      */
     public function set($env, $value = null)
     {
@@ -136,7 +135,6 @@ class Env implements ArrayAccess
      * @access     public
      * @param string $name  参数名
      * @param mixed  $value 值
-     * @deprecated 不建议使用！
      */
     public function __set(string $name, $value)
     {

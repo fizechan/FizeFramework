@@ -118,7 +118,7 @@ abstract class Controller
      */
     protected function redirect(string $url, array $params = [], int $delay = null)
     {
-        $url = $this->app->url->create($url, $params);
+        $url = $this->app->route->create($url, $params);
         $response = Response::redirect($url, $delay);
         throw new HttpResponseException($response);
     }
