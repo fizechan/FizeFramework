@@ -31,3 +31,25 @@ Filled first-cut `.trellis/spec/backend/` from the live codebase (App/Env/Config
 ### Status
 
 [OK] **Completed**
+
+
+## Session 2: 实现 Lang 语言组件
+<!-- trellis-session: v=2 fp=85f64c37dc9a1ff2 -->
+
+**Date**: 2026-12-01
+**Task**: 实现 Lang 语言组件
+**Branch**: `develop`
+
+### Summary
+
+完成语言包配置、加载、回退和占位符替换。专项测试通过 7 个断言，全量测试因缺少 FixtureApp.php 中止。
+
+### Git Commits
+
+| Hash | Message |
+|------|---------|
+| `39617c2` | feat: 实现语言包加载和词条查询 |
+
+### Status
+
+[OK] **Completed**
