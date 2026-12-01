@@ -8,13 +8,18 @@ namespace Fize\Framework;
 class Lang
 {
     private array $messages;
+    private string $locale;
 
-    public function __construct(string $rootPath, array $config)
+    public function __construct(?string $rootPath, array $config)
     {
-        $directories = [dirname(__DIR__) . '/app/lang', $rootPath . '/' . $config['dir']];
+        $directories = [dirname(__DIR__) . '/app/lang'];
+        if ($rootPath !== null) {
+            $directories[] = $rootPath . '/' . $config['dir'];
+        }
         $default = $config['default'];
         $defaultMessages = $this->load($directories, $default);
         $this->messages = $defaultMessages ?? [];
+        $this->locale = $defaultMessages === null ? 'und' : $default;
 
         foreach ([$_GET[$config['get_key']] ?? null, $_COOKIE[$config['cookie_key']] ?? null] as $locale) {
             if ($locale === $default && $defaultMessages !== null) {
@@ -23,9 +28,18 @@ class Lang
             $messages = $this->load($directories, $locale);
             if ($messages !== null) {
                 $this->messages = array_replace($this->messages, $messages);
+                $this->locale = $locale;
                 break;
             }
         }
+    }
+
+    /**
+     * 当前页面使用的语言标签。
+     */
+    public function locale(): string
+    {
+        return str_replace('_', '-', $this->locale);
     }
 
     private function load(array $directories, $locale): ?array

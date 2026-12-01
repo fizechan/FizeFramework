@@ -3,6 +3,7 @@
 namespace Fize\Framework\Facade;
 
 use Fize\Framework\App;
+use Fize\Framework\Lang as Language;
 
 /**
  * 语言
@@ -17,7 +18,16 @@ class Lang
      */
     public static function get(string $key, array $params = []): string
     {
-        $app = App::getInstance();
-        return $app->lang->get($key, $params);
+        return self::service()->get($key, $params);
+    }
+
+    public static function locale(): string
+    {
+        return self::service()->locale();
+    }
+
+    private static function service(): Language
+    {
+        return App::currentLang() ?? new Language(null, require dirname(__DIR__, 2) . '/app/config/lang.php');
     }
 }

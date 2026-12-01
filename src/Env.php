@@ -178,7 +178,7 @@ class Env implements ArrayAccess
     #[\ReturnTypeWillChange]
     public function offsetUnset($offset)
     {
-        throw new Exception('not support: unset');
+        throw new Exception(lang('Unsetting environment values is not supported'));
     }
 
     #[\ReturnTypeWillChange]

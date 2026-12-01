@@ -37,7 +37,7 @@ class Container implements ContainerInterface
     public function get(string $id)
     {
         if (!$this->has($id)) {
-            throw new ContainerNotFoundException("Container entry [{$id}] not found");
+            throw new ContainerNotFoundException(lang('Container entry [{id}] not found', ['id' => $id]));
         }
         return $this->entries[$id];
     }
@@ -60,12 +60,12 @@ class Container implements ContainerInterface
     public function make(string $class)
     {
         if (!class_exists($class)) {
-            throw new ContainerException("Class [{$class}] not found");
+            throw new ContainerException(lang('Class [{class}] not found', ['class' => $class]));
         }
 
         $ref = new ReflectionClass($class);
         if (!$ref->isInstantiable()) {
-            throw new ContainerException("Class [{$class}] is not instantiable");
+            throw new ContainerException(lang('Class [{class}] is not instantiable', ['class' => $class]));
         }
 
         $constructor = $ref->getConstructor();
@@ -90,13 +90,13 @@ class Container implements ContainerInterface
                     $args[] = null;
                     continue;
                 }
-                throw new ContainerException("Unable to resolve [{$type_name}] for {$class}");
+                throw new ContainerException(lang('Unable to resolve [{type}] for {class}', ['type' => $type_name, 'class' => $class]));
             }
             if ($parameter->isOptional()) {
                 $args[] = $parameter->getDefaultValue();
                 continue;
             }
-            throw new ContainerException("Unable to resolve parameter [\${$parameter->getName()}] for {$class}");
+            throw new ContainerException(lang('Unable to resolve parameter [${name}] for {class}', ['name' => $parameter->getName(), 'class' => $class]));
         }
 
         return $ref->newInstanceArgs($args);

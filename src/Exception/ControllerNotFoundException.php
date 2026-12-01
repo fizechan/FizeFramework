@@ -37,6 +37,9 @@ class ControllerNotFoundException extends NotFoundException
         if (is_null($path)) {
             $path = "{$module}/{$controller}";
         }
+        if ($message === '') {
+            $message = lang('Controller not found: {path}', ['path' => $path]);
+        }
         parent::__construct($path, $message, $code, $previous);
     }
 

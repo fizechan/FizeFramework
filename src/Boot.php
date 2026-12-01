@@ -43,7 +43,7 @@ class Boot
         ];
         $cfg = array_merge($defaultCfg, $cfg);
         if ($cfg['root_path'] === null || $cfg['root_path'] === '') {
-            throw new InvalidArgumentException('root_path is required');
+            throw new InvalidArgumentException(lang('root_path is required'));
         }
         $this->cfg = $cfg;
     }

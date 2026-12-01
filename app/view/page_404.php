@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="zh">
+<html lang="<?= htmlspecialchars(locale(), ENT_QUOTES, 'UTF-8') ?>">
 <head>
     <meta charset="UTF-8">
-    <title>404 Not Found</title>
+    <title><?= htmlspecialchars(lang('404 Not Found!'), ENT_QUOTES, 'UTF-8') ?></title>
 </head>
 <body>
-<h1>404 Not Found!</h1>
+<h1><?= htmlspecialchars(lang('404 Not Found!'), ENT_QUOTES, 'UTF-8') ?></h1>
 </body>
 </html>

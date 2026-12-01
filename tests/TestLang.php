@@ -7,6 +7,22 @@ use PHPUnit\Framework\TestCase;
 
 class TestLang extends TestCase
 {
+    public function testCoreMessagesBeforeApplicationInitialization(): void
+    {
+        $config = require dirname(__DIR__) . '/app/config/lang.php';
+        $get = $_GET;
+        try {
+            foreach (['zh-cn' => '未找到容器条目 [service]', 'en' => 'Container entry [service] not found'] as $locale => $expected) {
+                $_GET[$config['get_key']] = $locale;
+                $lang = new Lang(null, $config);
+                self::assertSame($locale, $lang->locale());
+                self::assertSame($expected, $lang->get('Container entry [{id}] not found', ['id' => 'service']));
+            }
+        } finally {
+            $_GET = $get;
+        }
+    }
+
     public function testLanguageSelectionAndLookup(): void
     {
         $config = ['dir' => 'translations', 'default' => 'fr', 'get_key' => 'l', 'cookie_key' => 'pref'];
@@ -27,7 +43,7 @@ class TestLang extends TestCase
                 self::assertSame('Hello {name} {suffix}', $lang->get('welcome'));
             }
 
-            // 核心 zh-cn 包存在，即使为空也应优先于 Cookie。
+            // 核心 zh-cn 包存在，应优先于 Cookie。
             $_GET['l'] = 'zh-cn';
             $lang = new Lang(__DIR__ . '/fixtures', $config);
             self::assertSame('Salut', $lang->get('welcome'));

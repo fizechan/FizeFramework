@@ -114,13 +114,21 @@ class App
     }
 
     /**
+     * 获取已初始化的语言服务，供启动期间的异常输出使用。
+     */
+    public static function currentLang(): ?Lang
+    {
+        return self::$instance->lang ?? null;
+    }
+
+    /**
      * 获取当前应用实例
      * @return App
      */
     public static function getInstance(): App
     {
-        if (!self::$instance) {
-            throw new RuntimeException("FizeFramework Not Yet Instantiated!");  // 尚未实例化。
+        if (!isset(self::$instance)) {
+            throw new RuntimeException(lang('FizeFramework has not been instantiated'));  // 尚未实例化。
         }
         return self::$instance;
     }
@@ -349,7 +357,7 @@ class App
         }
         if (!class_exists($class)) {
             if ($throw) {
-                throw new ControllerNotFoundException(self::$module, $controller, $class, "{$class} not found");
+                throw new ControllerNotFoundException(self::$module, $controller, $class);
             }
             return false;
         }
@@ -395,7 +403,8 @@ class App
 
         $this->checkController(self::$controller, true);
         if (!method_exists(self::$class, self::$action)) {
-            throw new ActionNotFoundException(self::$module, self::$controller, self::$action, null, "未找到控制器:" . self::$class . '->' . self::$action);
+            $message = lang('Action not found: {path}', ['path' => self::$class . '->' . self::$action]);
+            throw new ActionNotFoundException(self::$module, self::$controller, self::$action, null, $message);
         }
     }
 
@@ -470,7 +479,10 @@ class App
                     if ($parameter->isOptional()) {
                         $value = $parameter->getDefaultValue();
                     } else {
-                        throw new ParameterNotSetException($class, $action, $name);
+                        $message = lang('Parameter [{name}] is required by {class}->{action}', [
+                            'name' => $name, 'class' => $class, 'action' => $action,
+                        ]);
+                        throw new ParameterNotSetException($name, $action, $class, $message);
                     }
                 }
                 $parameters[] = $value;
@@ -480,7 +492,10 @@ class App
                 if ($parameter->isOptional()) {
                     $value = is_null($value) ? $parameter->getDefaultValue() : $value;
                 } elseif (is_null($value)) {
-                    throw new ParameterNotSetException($class, $action, $name);
+                    $message = lang('Parameter [{name}] is required by {class}->{action}', [
+                        'name' => $name, 'class' => $class, 'action' => $action,
+                    ]);
+                    throw new ParameterNotSetException($name, $action, $class, $message);
                 }
                 $parameters[] = $value;
             }

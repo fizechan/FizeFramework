@@ -82,6 +82,15 @@ function lang(string $key, array $params = []): string
 }
 
 /**
+ * 当前语言
+ * @return string
+ */
+function locale(): string
+{
+    return Lang::locale();
+}
+
+/**
  * 记录日志
  * @param string $level   日志级别
  * @param string $message 日志内容

@@ -7,10 +7,10 @@ require_once dirname(__FILE__, 2) . "/common/interiors.php";
  * @var string $errstr  错误信息
  */
 ?><!DOCTYPE html>
-<html lang="zh">
+<html lang="<?= htmlspecialchars(locale(), ENT_QUOTES, 'UTF-8') ?>">
 <head>
     <meta charset="UTF-8">
-    <title>系统发生错误</title>
+    <title><?= htmlspecialchars(lang('System error'), ENT_QUOTES, 'UTF-8') ?></title>
     <meta name="robots" content="noindex,nofollow"/>
     <style>
         body {
@@ -171,7 +171,7 @@ require_once dirname(__FILE__, 2) . "/common/interiors.php";
             <div>
                 <h2>
                     [<?php echo $errno; ?>]&nbsp;
-                    <?php echo sprintf('%s in %s', parse_class($errfile), parse_file($errfile, $errline)); ?></h2>
+                    <?php echo format_trace_html(lang('{class} in {file}'), ['{class}' => parse_class($errfile), '{file}' => parse_file($errfile, $errline)]); ?></h2>
             </div>
             <div><h1><?php echo nl2br(htmlentities($errstr)); ?></h1></div>
         </div>
@@ -180,7 +180,7 @@ require_once dirname(__FILE__, 2) . "/common/interiors.php";
 
 
     <div class="trace">
-        <h2>Call Stack</h2>
+        <h2><?= htmlspecialchars(lang('Call Stack'), ENT_QUOTES, 'UTF-8') ?></h2>
         <ol>
             <?php
             $traces = debug_backtrace();
@@ -191,17 +191,14 @@ require_once dirname(__FILE__, 2) . "/common/interiors.php";
                 <li>
                     <?php
                     if ($trace['function']) {
-                        echo sprintf(
-                            'at %s%s%s(%s)',
-                            isset($trace['class']) ? parse_class($trace['class']) : '',
-                            $trace['type'] ?? '',
-                            $trace['function'],
-                            isset($trace['args']) ? parse_args($trace['args']) : ''
-                        );
+                        $call = (isset($trace['class']) ? parse_class($trace['class']) : '')
+                            . htmlspecialchars(($trace['type'] ?? '') . $trace['function'], ENT_QUOTES, 'UTF-8')
+                            . '(' . (isset($trace['args']) ? parse_args($trace['args']) : '') . ')';
+                        echo format_trace_html(lang('at {call}'), ['{call}' => $call]);
                     }
 
                     if (isset($trace['file']) && isset($trace['line'])) {
-                        echo sprintf(' in %s', parse_file($trace['file'], $trace['line']));
+                        echo ' ' . format_trace_html(lang('in {file}'), ['{file}' => parse_file($trace['file'], $trace['line'])]);
                     }
                     ?>
                 </li>

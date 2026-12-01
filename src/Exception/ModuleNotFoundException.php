@@ -30,6 +30,9 @@ class ModuleNotFoundException extends NotFoundException
         if (is_null($path)) {
             $path = $module;
         }
+        if ($message === '') {
+            $message = lang('Module not found: {path}', ['path' => $path]);
+        }
         parent::__construct($path, $message, $code, $previous);
     }
 

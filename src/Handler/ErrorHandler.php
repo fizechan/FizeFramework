@@ -23,7 +23,12 @@ class ErrorHandler implements ErrorHandlerInterface
      */
     public function run(int $errno, string $errstr, ?string $errfile = null, int $errline = 0): bool
     {
-        Logger::error("[{$errno}]{$errstr} : {$errfile}, Line: {$errline}.");
+        Logger::error(lang('[{code}] {message} : {file}, Line: {line}.', [
+            'code' => $errno,
+            'message' => $errstr,
+            'file' => $errfile,
+            'line' => $errline,
+        ]));
 
 //        $appdir = dirname(__FILE__, 3) . '/app';
 //        $view = ViewFactory::create('PHP', ['view' => $appdir . '/view']);

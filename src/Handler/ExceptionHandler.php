@@ -31,14 +31,20 @@ class ExceptionHandler implements ExceptionHandlerInterface
         $this->stack($exception);
         $type = get_class($exception);
         if ($exception instanceof PageNotFoundException) {
-            Logger::notice("[404] Not Found：{$exception->path()}。");
+            Logger::notice(lang('[404] Not Found: {path}.', ['path' => $exception->path()]));
             $appdir = dirname(__FILE__, 3) . '/app';
             $view = ViewFactory::create('PHP', ['view' => $appdir . '/view']);
             $view->assign('exception', $exception);
             $response = Response::html($view->render('page_404'));
             $response->withStatus(404)->send();
         } else {
-            Logger::error("[{$exception->getCode()}] {$type} {$exception->getMessage()} : {$exception->getFile()}, Line: {$exception->getLine()}.");
+            Logger::error(lang('[{code}] {type} {message} : {file}, Line: {line}.', [
+                'code' => $exception->getCode(),
+                'type' => $type,
+                'message' => $exception->getMessage(),
+                'file' => $exception->getFile(),
+                'line' => $exception->getLine(),
+            ]));
             $appdir = dirname(__FILE__, 3) . '/app';
             $view = ViewFactory::create('PHP', ['view' => $appdir . '/view']);
             $view->assign('exception', $exception);
@@ -54,7 +60,7 @@ class ExceptionHandler implements ExceptionHandlerInterface
      */
     protected function stack(Throwable $exception): string
     {
-        $errmsg = '[ type ] ' . get_class($exception) . "\n";
+        $errmsg = '[ ' . lang('type') . ' ] ' . get_class($exception) . "\n";
         $errmsg .= $exception->getMessage() . "\n";
 
         $extend_data = [];
@@ -63,38 +69,38 @@ class ExceptionHandler implements ExceptionHandlerInterface
         }
         // @todo 待修改
         if (isset($extend_data['Database Status']['Error SQL'])) {
-            $errmsg .= '[ sql ] ' . $extend_data['Database Status']['Error SQL'] . "\n";
+            $errmsg .= '[ ' . lang('sql') . ' ] ' . $extend_data['Database Status']['Error SQL'] . "\n";
         }
 
-        $errmsg .= '[ file ] ' . $exception->getFile() . " ";
-        $errmsg .= '[ line ] ' . $exception->getLine() . " ";
-        $errmsg .= '[ code ] ' . $exception->getCode() . "\n";
-        $errmsg .= '[ IP ] ' . Request::ip() . "\n";
-        $errmsg .= '[ user-agent ] ' . Request::header('user-agent') . "\n";
-        $errmsg .= "----------trace----------\n";
+        $errmsg .= '[ ' . lang('file') . ' ] ' . $exception->getFile() . " ";
+        $errmsg .= '[ ' . lang('line') . ' ] ' . $exception->getLine() . " ";
+        $errmsg .= '[ ' . lang('code') . ' ] ' . $exception->getCode() . "\n";
+        $errmsg .= '[ ' . lang('IP') . ' ] ' . Request::ip() . "\n";
+        $errmsg .= '[ ' . lang('user-agent') . ' ] ' . Request::header('user-agent') . "\n";
+        $errmsg .= '----------' . lang('trace') . "----------\n";
         foreach ($exception->getTrace() as $trace) {
             $file = $trace['file'] ?? '';
             $line = $trace['line'] ?? '';
             $class = $trace['class'] ?? '';
             $function = $trace['function'] ?? '';
             $function = $class . ($trace['type'] ?? '') . $function;
-            $errmsg .= '[ file ] ' . $file . " ";
-            $errmsg .= '[ line ] ' . $line . " ";
-            $errmsg .= '[ function ] ' . $function . "\n";
+            $errmsg .= '[ ' . lang('file') . ' ] ' . $file . " ";
+            $errmsg .= '[ ' . lang('line') . ' ] ' . $line . " ";
+            $errmsg .= '[ ' . lang('function') . ' ] ' . $function . "\n";
         }
-        $errmsg .= "----------trace----------\n";
+        $errmsg .= '----------' . lang('trace') . "----------\n";
 
         if ($extend_data) {
-            $errmsg .= "----------data----------\n";
+            $errmsg .= '----------' . lang('data') . "----------\n";
             $errmsg .= print_r($extend_data, true) . "\n";
-            $errmsg .= "----------data----------\n";
+            $errmsg .= '----------' . lang('data') . "----------\n";
         }
 
         $post = Request::post();
         if ($post) {
-            $errmsg .= "----------post----------\n";
+            $errmsg .= '----------' . lang('post') . "----------\n";
             $errmsg .= print_r($post, true) . "\n";
-            $errmsg .= "----------post----------\n";
+            $errmsg .= '----------' . lang('post') . "----------\n";
         }
 
         $files = Request::files();
@@ -104,13 +110,13 @@ class ExceptionHandler implements ExceptionHandlerInterface
                 $metadata = array_intersect_key($file, array_flip(['name', 'full_path', 'type', 'size', 'error']));
                 $content = ['content' => $file['name']];
                 array_walk_recursive($content, static function (&$value) {
-                    $value = '[上传文件]';
+                    $value = lang('[Uploaded file]');
                 });
                 $uploads[$field] = $metadata + $content;
             }
-            $errmsg .= "----------files----------\n";
+            $errmsg .= '----------' . lang('files') . "----------\n";
             $errmsg .= print_r($uploads, true) . "\n";
-            $errmsg .= "----------files----------\n";
+            $errmsg .= '----------' . lang('files') . "----------\n";
         }
 
         $fname = date('Ymd-His') . '.log';

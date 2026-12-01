@@ -1,6 +1,14 @@
 <?php
 
 /**
+ * 转义译文后插入已安全格式化的堆栈 HTML。
+ */
+function format_trace_html(string $text, array $fragments): string
+{
+    return strtr(htmlspecialchars($text, ENT_QUOTES, 'UTF-8'), $fragments);
+}
+
+/**
  * @param $source
  * @return int
  */
@@ -18,7 +26,8 @@ function parse_padding($source)
 function parse_class(string $name): string
 {
     $names = explode('\\', $name);
-    return '<abbr title="' . $name . '">' . end($names) . '</abbr>';
+    return '<abbr title="' . htmlspecialchars($name, ENT_QUOTES, 'UTF-8') . '">'
+        . htmlspecialchars(end($names), ENT_QUOTES, 'UTF-8') . '</abbr>';
 }
 
 /**
@@ -29,7 +38,10 @@ function parse_class(string $name): string
  */
 function parse_file(string $file, int $line): string
 {
-    return '<a class="toggle" title="' . "{$file} line {$line}" . '">' . basename($file) . " line {$line}" . '</a>';
+    $title = lang('{file} line {line}', ['file' => $file, 'line' => $line]);
+    $label = lang('{file} line {line}', ['file' => basename($file), 'line' => $line]);
+    return '<a class="toggle" title="' . htmlspecialchars($title, ENT_QUOTES, 'UTF-8') . '">'
+        . htmlspecialchars($label, ENT_QUOTES, 'UTF-8') . '</a>';
 }
 
 /**
@@ -44,7 +56,7 @@ function parse_args(array $args): string
     foreach ($args as $key => $item) {
         switch (true) {
             case is_object($item):
-                $value = sprintf('<em>object</em>(%s)', parse_class(get_class($item)));
+                $value = sprintf('<em>%s</em>(%s)', htmlspecialchars(lang('object'), ENT_QUOTES, 'UTF-8'), parse_class(get_class($item)));
                 break;
             case is_array($item):
                 if (count($item) > 3) {
@@ -75,14 +87,14 @@ function parse_args(array $args): string
                 $value = '<em>' . ($item ? 'true' : 'false') . '</em>';
                 break;
             case is_resource($item):
-                $value = '<em>resource</em>';
+                $value = '<em>' . htmlspecialchars(lang('resource'), ENT_QUOTES, 'UTF-8') . '</em>';
                 break;
             default:
                 $value = htmlentities(str_replace("\n", '', var_export(strval($item), true)));
                 break;
         }
 
-        $result[] = is_int($key) ? $value : "'{$key}' => {$value}";
+        $result[] = is_int($key) ? $value : "'" . htmlspecialchars($key, ENT_QUOTES, 'UTF-8') . "' => {$value}";
     }
 
     return implode(', ', $result);

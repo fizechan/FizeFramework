@@ -131,7 +131,7 @@ class Route
             [, $fixed] = $this->splitTarget($this->rules[$path]);
             $url = $this->render($path, $params, $fixed);
             if ($url === null) {
-                throw new InvalidArgumentException("路由参数缺失或与规则冲突：{$path}");
+                throw new InvalidArgumentException(lang('Route parameters are missing or conflict with the rule: {path}', ['path' => $path]));
             }
             return $url;
         }

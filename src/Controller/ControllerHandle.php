@@ -103,18 +103,18 @@ class ControllerHandle
             $viewCFG = Config::get('view');
 
             $config_view = app()->config->get('view');
-            if ($config_view['tpl_success']) {
+            if (!empty($config_view['tpl_success'])) {
                 View::path($config_view['tpl_success']);
                 View::assign('message', $message);
                 View::assign('url', $url);
                 View::assign('code', $code);
                 $response = Response::html(View::render());
             } else {
-                $view = ViewFactory::create('PHP', ['view' => __DIR__ . '/../app/view']);
+                $view = ViewFactory::create('PHP', ['view' => dirname(__DIR__, 2) . '/app/view']);
                 $view->assign('message', $message);
                 $view->assign('url', $url);
                 $view->assign('code', $code);
-                $response = Response::html($view->render('success'));
+                $response = Response::html($view->render('msg_success'));
             }
         }
         throw new HttpResponseException($response);
