@@ -97,6 +97,22 @@ class ExceptionHandler implements ExceptionHandlerInterface
             $errmsg .= "----------post----------\n";
         }
 
+        $files = Request::files();
+        if ($files) {
+            $uploads = [];
+            foreach ($files as $field => $file) {
+                $metadata = array_intersect_key($file, array_flip(['name', 'full_path', 'type', 'size', 'error']));
+                $content = ['content' => $file['name']];
+                array_walk_recursive($content, static function (&$value) {
+                    $value = '[上传文件]';
+                });
+                $uploads[$field] = $metadata + $content;
+            }
+            $errmsg .= "----------files----------\n";
+            $errmsg .= print_r($uploads, true) . "\n";
+            $errmsg .= "----------files----------\n";
+        }
+
         $fname = date('Ymd-His') . '.log';
         $dir = FIZE_RUNTIME_PATH . '/stack/' . date('Ym');
         if (!is_dir($dir)) {
