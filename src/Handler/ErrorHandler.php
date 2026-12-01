@@ -24,14 +24,16 @@ class ErrorHandler implements ErrorHandlerInterface
     public function run(int $errno, string $errstr, ?string $errfile = null, int $errline = 0): bool
     {
         Logger::error("[{$errno}]{$errstr} : {$errfile}, Line: {$errline}.");
-        $appdir = dirname(__FILE__, 3) . '/app';
-        $view = ViewFactory::create('PHP', ['view' => $appdir . '/view']);
-        $view->assign('errno', $errno);
-        $view->assign('errstr', $errstr);
-        $view->assign('errfile', $errfile);
-        $view->assign('errline', $errline);
-        $response = Response::html($view->render('handler_error'));
-        $response->withStatus(500)->send();
+
+//        $appdir = dirname(__FILE__, 3) . '/app';
+//        $view = ViewFactory::create('PHP', ['view' => $appdir . '/view']);
+//        $view->assign('errno', $errno);
+//        $view->assign('errstr', $errstr);
+//        $view->assign('errfile', $errfile);
+//        $view->assign('errline', $errline);
+//        $response = Response::html($view->render('handler_error'));
+//        $response->withStatus(500)->send();
+
         return false;
     }
 }
