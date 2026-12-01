@@ -1,23 +1,5 @@
 # FizeFramework 功能与优化建议
 
-## 三、路由系统增强
-
-### 3.2 命名路由
-
-`Url::create()` 用 `array_search` 反查规则效率低且语义不清晰。建议支持命名路由：
-
-```php
-// 定义
-'routes' => [
-    'user.detail' => '/user/detail?id=<id>',
-],
-
-// 生成
-Url::route('user.detail', ['id' => 42]);  // → /user/detail?id=42
-```
-
----
-
 ## 四、安全增强
 
 ### 4.4 敏感信息泄露

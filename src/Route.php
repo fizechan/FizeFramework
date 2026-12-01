@@ -14,9 +14,12 @@ class Route
     /** @var array 对外路径模板 => 实际路由 */
     private $rules;
 
-    public function __construct(array $rules = [])
+    private string $suffix;
+
+    public function __construct(array $rules = [], string $suffix = '')
     {
         $this->rules = $rules;
+        $this->suffix = $suffix;
     }
 
     /** 加载后续定义，同名模板覆盖之前的定义。 */
@@ -53,6 +56,9 @@ class Route
                 return $captures[$match[1]] ?? $match[0];
             }, $targetPath);
             return [$path, array_replace($query, $captures, $fixed)];
+        }
+        if ($this->suffix !== '' && substr($path, -strlen($this->suffix)) === $this->suffix) {
+            $path = substr($path, 0, -strlen($this->suffix));
         }
         return [$path, $query];
     }

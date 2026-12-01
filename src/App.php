@@ -172,7 +172,7 @@ class App
         $this->config = new Config($this->boot->configPath());
         $this->container->set(Config::class, $this->config);
 
-        $this->route = new Route();
+        $this->route = new Route([], $this->config->get('route', 'suffix', ''));
         $this->container->set(Route::class, $this->route);
 
         $this->loadRouteRules('Common');

@@ -38,6 +38,17 @@ class TestRoute extends TestCase
         self::assertSame('/news/42xhtml', $this->route->parse('/news/42xhtml'));
     }
 
+    public function testOptionalPathSuffix()
+    {
+        $route = new Route(['/news/{id}.htm' => '/Index/news/details'], '.htm');
+        self::assertSame('/Index/news/details', $route->parse('/news/42.htm'));
+        self::assertSame('42', $_GET['id']);
+        self::assertSame('/Admin/Test2/index', $route->parse('/Admin/Test2/index.htm?q=a.htm'));
+        self::assertSame('a.htm', $_GET['q']);
+        self::assertSame('/Admin/Test2/index.html', $route->parse('/Admin/Test2/index.html'));
+        self::assertSame('/Admin/Test2/index.htm', (new Route())->parse('/Admin/Test2/index.htm'));
+    }
+
     public function testCreate()
     {
         self::assertSame('/news/title110', $this->route->create('/Index/news/details', ['id' => 110]));
