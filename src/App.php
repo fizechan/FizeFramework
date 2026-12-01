@@ -388,7 +388,7 @@ class App
 
         $this->checkController(self::$controller, true);
         if (!method_exists(self::$class, self::$action)) {
-            throw new ActionNotFoundException(self::$module, self::$controller, self::$action);
+            throw new ActionNotFoundException(self::$module, self::$controller, self::$action, null, "未找到控制器:" . self::$class . '->' . self::$action);
         }
     }
 
