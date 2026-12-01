@@ -29,15 +29,16 @@ class ExceptionHandler implements ExceptionHandlerInterface
             return;
         }
         $this->stack($exception);
+        $type = get_class($exception);
         if ($exception instanceof PageNotFoundException) {
-            Logger::notice("[404]Not Found：{$exception->path()}。");
+            Logger::notice("[404] Not Found：{$exception->path()}。");
             $appdir = dirname(__FILE__, 3) . '/app';
             $view = ViewFactory::create('PHP', ['view' => $appdir . '/view']);
             $view->assign('exception', $exception);
             $response = Response::html($view->render('page_404'));
             $response->withStatus(404)->send();
         } else {
-            Logger::error("[{$exception->getCode()}]{$exception->getMessage()} : {$exception->getFile()}, Line: {$exception->getLine()}.");
+            Logger::error("[{$exception->getCode()}] {$type} {$exception->getMessage()} : {$exception->getFile()}, Line: {$exception->getLine()}.");
             $appdir = dirname(__FILE__, 3) . '/app';
             $view = ViewFactory::create('PHP', ['view' => $appdir . '/view']);
             $view->assign('exception', $exception);
@@ -53,7 +54,8 @@ class ExceptionHandler implements ExceptionHandlerInterface
      */
     protected function stack(Throwable $exception): string
     {
-        $errmsg = $exception->getMessage() . "\n";
+        $errmsg = '[ type ] ' . get_class($exception) . "\n";
+        $errmsg .= $exception->getMessage() . "\n";
 
         $extend_data = [];
         if ($exception instanceof DataException) {

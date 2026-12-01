@@ -205,8 +205,8 @@ require_once dirname(__FILE__, 2) . "/common/interiors.php";
         <div class="info">
             <div>
                 <h2>
-                    [<?php echo $exception->getCode(); ?>]&nbsp;
-                    <?php echo sprintf('%s in %s', parse_class($exception->getFile()), parse_file($exception->getFile(), $exception->getLine())); ?></h2>
+                    [<?php echo $exception->getCode(); ?>]
+                    <?php echo sprintf('%s in %s', parse_class(get_class($exception)), parse_file($exception->getFile(), $exception->getLine())); ?></h2>
             </div>
             <div><h1><?php echo nl2br(htmlentities($exception->getMessage())); ?></h1></div>
         </div>
