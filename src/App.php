@@ -65,6 +65,8 @@ class App
      */
     public Route $route;
 
+    public Lang $lang;
+
     /**
      * @var string 当前实际路由
      */
@@ -186,6 +188,9 @@ class App
         }
         $this->routePath = trim($this->route->parse($url), '/');
         $this->config->setModule(self::$module);
+
+        $this->lang = new Lang($this->boot->rootPath(), $this->config->get('lang'));
+        $this->container->set(Lang::class, $this->lang);
 
         self::$instance = $this;
     }
