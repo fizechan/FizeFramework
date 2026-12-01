@@ -17,7 +17,6 @@ use Fize\Framework\Handler\ShutdownHandlerInterface;
 use Fize\Framework\Middleware\MiddlewareInterface;
 use Fize\Framework\Middleware\MiddlewarePipeline;
 use Fize\IO\Directory;
-use Fize\IO\OB;
 use Fize\Log\Logger;
 use Fize\View\View;
 use Fize\Web\Cookie;
@@ -105,20 +104,11 @@ class App
      */
     public function __construct(array $cfg = [])
     {
-        OB::start();
         $this->init($cfg);
         require_once dirname(__FILE__, 2) . "/app/common/constants.php";
         $this->registerComponent();
         $this->setHandler();
         $this->check();
-    }
-
-    /**
-     * 析构
-     */
-    public function __destruct()
-    {
-        OB::endFlush();
     }
 
     /**
@@ -279,7 +269,6 @@ class App
 
         // 系统错误处理
         set_error_handler(function ($errno, $errstr, $errfile = null, $errline = 0) use ($app) {
-            OB::clean();
             $class = $app->config->get('handler', 'error');
             /**
              * @var ErrorHandlerInterface $handler
