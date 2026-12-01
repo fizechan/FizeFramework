@@ -5,14 +5,16 @@ namespace Fize\Framework;
 use InvalidArgumentException;
 
 /**
- * 伪静态路由解析与链接生成
+ * 路由
  */
 class Route
 {
     private const PLACEHOLDER = '/\{([a-zA-Z_][a-zA-Z0-9_]*)\}/';
 
-    /** @var array 对外路径模板 => 实际路由 */
-    private $rules;
+    /**
+     * @var array 对外路径模板 => 实际路由
+     */
+    private array $rules;
 
     private string $suffix;
 
@@ -22,19 +24,31 @@ class Route
         $this->suffix = $suffix;
     }
 
-    /** 加载后续定义，同名模板覆盖之前的定义。 */
+    /**
+     * 加载后续定义，同名模板覆盖之前的定义
+     * @param array $rules 路由规则
+     * @return void
+     */
     public function addRules(array $rules): void
     {
         $this->rules = array_replace($this->rules, $rules);
     }
 
-    /** 预匹配路径，用于确定模块。 */
+    /**
+     * 预匹配路径，用于确定模块。
+     * @param string $url URL
+     * @return string
+     */
     public function resolvePath(string $url): string
     {
         return $this->resolve($url)[0];
     }
 
-    /** 解析请求，将查询、占位符及规则固定参数写入 GET。 */
+    /**
+     * 解析请求，将查询、占位符及规则固定参数写入 GET。
+     * @param string $url URL
+     * @return string
+     */
     public function parse(string $url): string
     {
         [$path, $params] = $this->resolve($url);
@@ -63,7 +77,12 @@ class Route
         return [$path, $query];
     }
 
-    /** 转义模板的固定部分，占位符仅匹配一个非空路径片段。 */
+    /**
+     * 转义模板的固定部分，占位符仅匹配一个非空路径片段。
+     * @param string $template 模板
+     * @param string $path     路径
+     * @return array|null
+     */
     private function matchPath(string $template, string $path): ?array
     {
         $parts = preg_split(self::PLACEHOLDER, trim($template, '/'), -1, PREG_SPLIT_DELIM_CAPTURE);
@@ -98,7 +117,12 @@ class Route
         return [$parts[0], $fixed];
     }
 
-    /** 根据实际路由或明确指定的对外模板生成链接。 */
+    /**
+     * 根据实际路由或明确指定的对外模板生成链接
+     * @param string $name   路由
+     * @param array  $params 参数
+     * @return string
+     */
     public function create(string $name, array $params = []): string
     {
         [$path, $query] = $this->splitTarget($name);

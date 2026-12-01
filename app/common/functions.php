@@ -8,6 +8,7 @@ use Fize\Framework\Facade\Db;
 use Fize\Framework\Facade\Env;
 use Fize\Framework\Facade\Lang;
 use Fize\Framework\Facade\Logger;
+use Fize\Framework\Facade\Route;
 use Fize\Web\Cookie;
 use Fize\Web\Session;
 
@@ -91,9 +92,15 @@ function session()
     Session::get();
 }
 
-function url()
+/**
+ * 生成链接
+ * @param string $name   路由
+ * @param array  $params 参数
+ * @return string
+ */
+function url(string $name, array $params = []): string
 {
-
+    return Route::create($name, $params);
 }
 
 function view()

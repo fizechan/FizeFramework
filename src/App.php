@@ -447,7 +447,7 @@ class App
      * @param string           $class      控制器类名
      * @param string           $action     操作名
      * @return array 解析后的参数列表
-     * @throws ParameterNotSetException 必需参数未提供时抛出
+     * @throws ParameterNotSetException
      * @throws ReflectionException
      */
     protected function resolveParameters(ReflectionMethod $ref_method, string $class, string $action): array
