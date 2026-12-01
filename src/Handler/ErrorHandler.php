@@ -34,6 +34,6 @@ class ErrorHandler implements ErrorHandlerInterface
 //        $response = Response::html($view->render('handler_error'));
 //        $response->withStatus(500)->send();
 
-        return false;
+        return true;
     }
 }

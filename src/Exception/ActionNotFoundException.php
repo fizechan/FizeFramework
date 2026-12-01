@@ -15,12 +15,12 @@ class ActionNotFoundException extends NotFoundException
     /**
      * @var string 模块
      */
-    protected $module;
+    protected string $module;
 
     /**
      * @var string 控制器
      */
-    protected $controller;
+    protected string $controller;
 
     /**
      * @var string 操作
@@ -37,7 +37,7 @@ class ActionNotFoundException extends NotFoundException
      * @param int            $code       错误码
      * @param Throwable|null $previous   上个异常
      */
-    public function __construct($module, $controller, $action, string $path = null, string $message = "", int $code = 0, Throwable $previous = null)
+    public function __construct($module, $controller, $action, ?string $path = null, string $message = "", int $code = 0, ?Throwable $previous = null)
     {
         $this->module = $module;
         $this->controller = $controller;

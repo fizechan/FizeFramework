@@ -30,7 +30,7 @@ class ControllerNotFoundException extends NotFoundException
      * @param int            $code       错误码
      * @param Throwable|null $previous   上个异常
      */
-    public function __construct($module, $controller, string $path = null, string $message = "", int $code = 0, Throwable $previous = null)
+    public function __construct($module, $controller, ?string $path = null, string $message = "", int $code = 0, ?Throwable $previous = null)
     {
         $this->module = $module;
         $this->controller = $controller;
