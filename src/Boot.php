@@ -150,4 +150,13 @@ class Boot
     {
         return $this->cfg['root_path'] . '/' . $this->cfg['view_dir'];
     }
+
+    /**
+     * 获取核心框架路径
+     * @return string
+     */
+    public function frameworkPath(): string
+    {
+        return dirname(__FILE__, 2);
+    }
 }

@@ -45,7 +45,10 @@ class Lang
     }
 
     /**
-     * 获取译文并替换 {name} 形式的占位符。
+     * 获取译文
+     * @param string $key    键名
+     * @param array  $params 参数
+     * @return string
      */
     public function get(string $key, array $params = []): string
     {

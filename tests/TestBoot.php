@@ -37,6 +37,14 @@ class TestBoot extends TestCase
         self::assertFalse($boot2->get('debug'));
     }
 
+    public function testFrameworkPath()
+    {
+        $boot1 = new Boot(['root_path' => '/tmp/a', 'debug' => true]);
+        $path = $boot1->frameworkPath();
+        var_dump($path);
+        self::assertNotEmpty($path);
+    }
+
     public function testBootPathRequired()
     {
         $this->expectException(InvalidArgumentException::class);

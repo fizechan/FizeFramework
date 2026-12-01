@@ -70,9 +70,15 @@ function env(?string $name = null, $default = null)
     return Env::get($name, $default);
 }
 
-function lang()
+/**
+ * 获取译文
+ * @param string $key    键名
+ * @param array  $params 参数
+ * @return string
+ */
+function lang(string $key, array $params = []): string
 {
-    return Lang::get();
+    return Lang::get($key, $params);
 }
 
 /**
