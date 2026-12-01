@@ -18,7 +18,7 @@ class ShutdownHandler implements ShutdownHandlerInterface
         $app = App::getInstance();
         $debug = $app->boot->get('debug');
         if ($debug) {
-//            Logger::info('耗时：' . App::timeTaken() . '.');
+            Logger::info('耗时：' . App::timeTaken() . '.');
         }
     }
 }

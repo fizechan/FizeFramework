@@ -172,6 +172,8 @@ class App
         $this->config = new Config($this->boot->configPath());
         $this->container->set(Config::class, $this->config);
 
+        date_default_timezone_set($this->config->get('app', 'timezone'));
+
         $this->route = new Route([], $this->config->get('route', 'suffix', ''));
         $this->container->set(Route::class, $this->route);
 
