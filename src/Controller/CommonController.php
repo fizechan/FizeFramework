@@ -51,7 +51,7 @@ abstract class CommonController extends SimpleController
      */
     protected function success($msg = '', $data = '', ?string $url = null, int $code = 0, int $wait = 3, array $header = [])
     {
-        $this->handle->success($msg, $data, $url, $code, $wait, $header);
+        $this->handle->success($msg, $data, $code);
     }
 
     /**
