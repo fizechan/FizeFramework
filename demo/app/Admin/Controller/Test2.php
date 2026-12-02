@@ -43,6 +43,12 @@ class Test2 extends CommonController
         echo 'admin/Test2/echo';
     }
 
+    public function tboot()
+    {
+        $root_path = boot('root_path');
+        var_dump($root_path);
+    }
+
     public function tcookie()
     {
         $value = cookie('username');
