@@ -3,14 +3,13 @@
 namespace Fize\Framework;
 
 use Closure;
-use Fize\Cache\Cache;
 use Fize\Database\Db;
 use Fize\Exception\NotSetException\ParameterNotSetException;
 use Fize\Exception\RuntimeException;
-use Fize\Framework\Controller\Controller;
 use Fize\Framework\Exception\ActionNotFoundException;
 use Fize\Framework\Exception\ControllerNotFoundException;
 use Fize\Framework\Exception\ModuleNotFoundException;
+use Fize\Framework\Facade\Cache;
 use Fize\Framework\Handler\ErrorHandlerInterface;
 use Fize\Framework\Handler\ExceptionHandlerInterface;
 use Fize\Framework\Handler\ShutdownHandlerInterface;
@@ -235,46 +234,60 @@ class App
      */
     protected function registerComponent()
     {
-        $cookie_config = $this->config->get('cookie');
-        new Cookie($cookie_config);
+        $appConfig = $this->config->get('app');
 
-        $request_config = $this->config->get('request');
-        new Request($request_config);
-
-        $db_config = $this->config->get('database');
-        if ($db_config) {
-            $db_mode = $db_config['mode'] ?? null;
-            new Db($db_config['type'], $db_config['config'], $db_mode);
+        if ($appConfig['use_cookie']) {
+            $cookieConfig = $this->config->get('cookie');
+            new Cookie($cookieConfig);
         }
 
-        $cache_config = $this->config->get('cache');
-        if ($cache_config['handler'] == 'DataBase') {  // Cache 使用 Db 处理器时的默认配置
-            if (empty($cache_config['config']['database'])) {
-                $cache_config['config']['database'] = $db_config;
+        if ($appConfig['use_request']) {
+            $requestConfig = $this->config->get('request');
+            new Request($requestConfig);
+        }
+
+        $dbConfig = $this->config->get('database');
+        if ($appConfig['use_database']) {
+            if ($dbConfig) {
+                $db_mode = $dbConfig['mode'] ?? null;
+                new Db($dbConfig['type'], $dbConfig['config'], $db_mode);
             }
         }
-        new Cache($cache_config['handler'], $cache_config['config']);
 
-        $logger_config = $this->config->get('logger');  // Log 使用 Db 处理器时的默认配置
-        if ($logger_config['handler'] == 'DataBase') {  // Log 使用 Db 处理器时的默认配置
-            if (empty($logger_config['config']['database'])) {
-                $logger_config['config']['database'] = $db_config;
+        if ($appConfig['use_cache']) {
+            $cache_config = $this->config->get('cache');
+            if ($cache_config['handler'] == 'DataBase') {  // Cache 使用 Db 处理器时的默认配置
+                if (empty($cache_config['config']['database'])) {
+                    $cache_config['config']['database'] = $dbConfig;
+                }
+            }
+            new Cache($cache_config['handler'], $cache_config['config']);
+        }
+
+        $loggerConfig = $this->config->get('logger');  // Log 使用 Db 处理器时的默认配置
+        if ($loggerConfig['handler'] == 'DataBase') {  // Log 使用 Db 处理器时的默认配置
+            if (empty($loggerConfig['config']['database'])) {
+                $loggerConfig['config']['database'] = $dbConfig;
             }
         }
-        new Logger($logger_config['handler'], $logger_config['config']);
+        new Logger($loggerConfig['handler'], $loggerConfig['config']);
 
-        $session_config = $this->config->get('session');
-        if ($session_config['save_handler']['type'] == 'DataBase') {  // Session 使用 Db 处理器时的默认配置
-            if (empty($session_config['save_handler']['config']['database'])) {
-                $session_config['save_handler']['config']['database'] = $db_config;
+        if ($appConfig['use_session']) {
+            $sessionConfig = $this->config->get('session');
+            if ($sessionConfig['save_handler']['type'] == 'DataBase') {  // Session 使用 Db 处理器时的默认配置
+                if (empty($sessionConfig['save_handler']['config']['database'])) {
+                    $sessionConfig['save_handler']['config']['database'] = $dbConfig;
+                }
             }
+            new Session($sessionConfig);
         }
-        new Session($session_config);
 
-        $path_dir = self::$module ? $this->boot->appPath() . '/' . self::$module . '/' . $this->boot->viewDir() : $this->boot->appPath() . '/' . $this->boot->viewDir();
-        if (Directory::exists($path_dir)) {
-            $config_view = $this->config->get('view');
-            new View($config_view['handler'], $config_view['config']);
+        if ($appConfig['use_view']) {
+            $path_dir = self::$module ? $this->boot->appPath() . '/' . self::$module . '/' . $this->boot->viewDir() : $this->boot->appPath() . '/' . $this->boot->viewDir();
+            if (Directory::exists($path_dir)) {
+                $config_view = $this->config->get('view');
+                new View($config_view['handler'], $config_view['config']);
+            }
         }
     }
 
@@ -428,10 +441,6 @@ class App
             $class = self::$class;
             $action = self::$action;
             $controller = $this->container->make($class);
-            if ($controller instanceof Controller) {
-                $controller->bindApp($this);
-            }
-
             $ref_class = new ReflectionClass($class);
             $ref_method = $ref_class->getMethod($action);
             $parameters = $this->resolveParameters($ref_method, $class, $action);

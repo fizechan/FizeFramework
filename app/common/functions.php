@@ -1,9 +1,9 @@
 <?php
 
-use Fize\Cache\Cache;
 use Fize\Database\Core\Db as CoreDb;
 use Fize\Framework\App;
 use Fize\Framework\Facade\Boot;
+use Fize\Framework\Facade\Cache;
 use Fize\Framework\Facade\Config;
 use Fize\Framework\Facade\Db;
 use Fize\Framework\Facade\Env;
@@ -33,10 +33,32 @@ function boot(?string $key = null)
     return Boot::get($key);
 }
 
-function cache()
+/**
+ * 读取或设置缓存
+ * @param string                $key   键名
+ * @param mixed                 $value 键值，读取模式时，该参数指默认值
+ * @param DateInterval|int|null $ttl   以秒为单位的过期时长，设置模式时有效。
+ * @param bool|null             $isSet 是否是设置模式，为null表示自动识别。
+ * @return mixed 读取模式返回缓存值，设置模式返回布尔。
+ */
+function cache(string $key, $value = null, $ttl = null, ?bool $isSet = null)
 {
-    Cache::set();
-    Cache::get();
+    if (is_null($isSet)) {
+        if ($ttl) {
+            $isSet = true;
+        } elseif (is_null($value)) {
+            $isSet = false;
+        } else {
+            $isSet = true;
+        }
+    }
+
+    if ($isSet) {
+        return Cache::set($key, $value, $ttl);
+    } else {
+        $default = $value;
+        return Cache::get($key, $default);
+    }
 }
 
 /**

@@ -3,6 +3,7 @@
 namespace App\Admin\Controller;
 
 use Fize\Framework\Controller\CommonController;
+use Fize\Framework\Facade\Cache;
 
 class Test2 extends CommonController
 {
@@ -14,6 +15,14 @@ class Test2 extends CommonController
         var_dump($url);
         echo 'admin/Test2/index';
         echo "<a href='{$url}'>测试链接跳转</a>";
+
+        Cache::set('username', "陈峰展");
+        $username = Cache::get('username');
+        var_dump($username);
+        $result = cache('myName', 'Fize');
+        var_dump($result);
+        $myName = cache('myName');
+        var_dump($myName);
     }
 
     public function test()
