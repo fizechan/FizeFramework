@@ -49,6 +49,19 @@ class TestRoute extends TestCase
         self::assertSame('/Admin/Test2/index.htm', (new Route())->parse('/Admin/Test2/index.htm'));
     }
 
+    public function testModuleAlias()
+    {
+        $route = new Route(['/mp/custom.html' => '/Index/custom'], '.html', ['mp' => 'Admin']);
+        self::assertSame('/Admin/System/User/index', $route->resolvePath('/mp/System/User/index.html'));
+        self::assertSame('/Admin/System/User/index', $route->parse('/mp/System/User/index.html?q=test'));
+        self::assertSame('test', $_GET['q']);
+        self::assertSame('/mp2/User/index', $route->parse('/mp2/User/index.html'));
+        self::assertSame('/Index/custom', $route->parse('/mp/custom.html'));
+        $route->addRules(['/Admin/test/{name}.html' => '/Admin/Test2/test']);
+        self::assertSame('/Admin/Test2/test', $route->parse('/mp/test/example.html'));
+        self::assertSame('example', $_GET['name']);
+    }
+
     public function testCreate()
     {
         self::assertSame('/news/title110', $this->route->create('/Index/news/details', ['id' => 110]));

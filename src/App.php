@@ -184,7 +184,7 @@ class App
 
         date_default_timezone_set($this->config->get('app', 'timezone'));
 
-        $this->route = new Route([], $this->config->get('route', 'suffix', ''));
+        $this->route = new Route([], $this->config->get('route', 'suffix', ''), $this->boot->get('module') === true ? $this->config->get('route', 'module_aliases', []) : []);
         $this->container->set(Route::class, $this->route);
 
         $this->loadRouteRules('Common');

@@ -18,10 +18,13 @@ class Route
 
     private string $suffix;
 
-    public function __construct(array $rules = [], string $suffix = '')
+    private array $moduleAliases;
+
+    public function __construct(array $rules = [], string $suffix = '', array $moduleAliases = [])
     {
         $this->rules = $rules;
         $this->suffix = $suffix;
+        $this->moduleAliases = $moduleAliases;
     }
 
     /**
@@ -60,6 +63,26 @@ class Route
     {
         $path = parse_url($url, PHP_URL_PATH) ?? '';
         parse_str(parse_url($url, PHP_URL_QUERY) ?? '', $query);
+        $match = $this->matchRules($path);
+        if ($match === null && $this->moduleAliases) {
+            $segments = explode('/', ltrim($path, '/'), 2);
+            if (isset($this->moduleAliases[$segments[0]])) {
+                $segments[0] = $this->moduleAliases[$segments[0]];
+                $path = '/' . implode('/', $segments);
+                $match = $this->matchRules($path);
+            }
+        }
+        if ($match !== null) {
+            return [$match[0], array_replace($query, $match[1])];
+        }
+        if ($this->suffix !== '' && substr($path, -strlen($this->suffix)) === $this->suffix) {
+            $path = substr($path, 0, -strlen($this->suffix));
+        }
+        return [$path, $query];
+    }
+
+    private function matchRules(string $path): ?array
+    {
         foreach ($this->rules as $pattern => $target) {
             $captures = $this->matchPath($pattern, $path);
             if ($captures === null) {
@@ -69,12 +92,9 @@ class Route
             $path = preg_replace_callback(self::PLACEHOLDER, static function ($match) use ($captures) {
                 return $captures[$match[1]] ?? $match[0];
             }, $targetPath);
-            return [$path, array_replace($query, $captures, $fixed)];
+            return [$path, array_replace($captures, $fixed)];
         }
-        if ($this->suffix !== '' && substr($path, -strlen($this->suffix)) === $this->suffix) {
-            $path = substr($path, 0, -strlen($this->suffix));
-        }
-        return [$path, $query];
+        return null;
     }
 
     /**
