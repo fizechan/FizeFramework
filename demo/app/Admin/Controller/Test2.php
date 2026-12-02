@@ -4,6 +4,7 @@ namespace App\Admin\Controller;
 
 use Fize\Framework\Controller\CommonController;
 use Fize\Framework\Facade\Cache;
+use Fize\Framework\Facade\Request;
 use Psr\Log\LogLevel;
 
 class Test2 extends CommonController
@@ -62,5 +63,11 @@ class Test2 extends CommonController
     {
         logger(LogLevel::INFO, "测试一下！");
         echo "测试Logger组件.";
+    }
+
+    public function trequest()
+    {
+        $ip = Request::ip();
+        var_dump($ip);
     }
 }
