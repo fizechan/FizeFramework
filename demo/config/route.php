@@ -1,5 +1,10 @@
 <?php
-
+/**
+ * 路由配置
+ */
 return [
-    'module_aliases' => ['mp' => 'Admin'],
+    'suffix'  => '.html',
+    'module_aliases' => [
+        'mp' => 'Admin'
+    ],
 ];

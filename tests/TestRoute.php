@@ -16,9 +16,11 @@ class TestRoute extends TestCase
         $this->get = $_GET;
         $_GET = [];
         $this->route = new Route([
-            '/news/title110' => '/Index/news/details?id=110',
-            '/news/{id}.html' => '/Index/news/details',
-            '/mp/{part}' => '/Admin/{part}',
+            'rules' => [
+                '/news/title110' => '/Index/news/details?id=110',
+                '/news/{id}.html' => '/Index/news/details',
+                '/mp/{part}' => '/Admin/{part}',
+            ],
         ]);
     }
 
@@ -40,18 +42,25 @@ class TestRoute extends TestCase
 
     public function testOptionalPathSuffix()
     {
-        $route = new Route(['/news/{id}.htm' => '/Index/news/details'], '.htm');
+        $route = new Route([
+            'rules' => ['/news/{id}.htm' => '/Index/news/details'],
+            'suffix' => '.htm',
+        ]);
         self::assertSame('/Index/news/details', $route->parse('/news/42.htm'));
         self::assertSame('42', $_GET['id']);
         self::assertSame('/Admin/Test2/index', $route->parse('/Admin/Test2/index.htm?q=a.htm'));
         self::assertSame('a.htm', $_GET['q']);
         self::assertSame('/Admin/Test2/index.html', $route->parse('/Admin/Test2/index.html'));
-        self::assertSame('/Admin/Test2/index.htm', (new Route())->parse('/Admin/Test2/index.htm'));
+        self::assertSame('/Admin/Test2/index.htm', (new Route([]))->parse('/Admin/Test2/index.htm'));
     }
 
     public function testModuleAlias()
     {
-        $route = new Route(['/mp/custom.html' => '/Index/custom'], '.html', ['mp' => 'Admin']);
+        $route = new Route([
+            'rules' => ['/mp/custom.html' => '/Index/custom'],
+            'suffix' => '.html',
+            'module_aliases' => ['mp' => 'Admin'],
+        ]);
         self::assertSame('/Admin/System/User/index', $route->resolvePath('/mp/System/User/index.html'));
         self::assertSame('/Admin/System/User/index', $route->parse('/mp/System/User/index.html?q=test'));
         self::assertSame('test', $_GET['q']);

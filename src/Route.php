@@ -20,11 +20,15 @@ class Route
 
     private array $moduleAliases;
 
-    public function __construct(array $rules = [], string $suffix = '', array $moduleAliases = [])
+    /**
+     * 构造
+     * @param array $config 配置
+     */
+    public function __construct(array $config = [])
     {
-        $this->rules = $rules;
-        $this->suffix = $suffix;
-        $this->moduleAliases = $moduleAliases;
+        $this->rules = $config['rules'] ?? [];
+        $this->suffix = $config['suffix'] ?? '';
+        $this->moduleAliases = $config['module_aliases'] ?? [];
     }
 
     /**
