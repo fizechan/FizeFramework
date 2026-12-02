@@ -14,14 +14,14 @@ use Fize\Framework\Facade\Cookie;
 use Fize\Framework\Facade\Logger;
 use Fize\Framework\Facade\Request;
 use Fize\Framework\Facade\Session;
+use Fize\Framework\Facade\View;
 use Fize\Framework\Handler\ErrorHandlerInterface;
 use Fize\Framework\Handler\ExceptionHandlerInterface;
 use Fize\Framework\Handler\ShutdownHandlerInterface;
 use Fize\Framework\Middleware\MiddlewareInterface;
 use Fize\Framework\Middleware\MiddlewarePipeline;
-use Fize\Web\Response;
 use Fize\IO\Directory;
-use Fize\View\View;
+use Fize\Web\Response;
 use Psr\Container\ContainerInterface;
 use ReflectionClass;
 use ReflectionException;
@@ -433,7 +433,10 @@ class App
      */
     public function run()
     {
-        View::path(self::$controller . "/" . self::$action);
+        $appConfig = $this->config->get('app');
+        if ($appConfig['use_view']) {
+            View::path(self::$controller . "/" . self::$action);
+        }
 
         $pipeline = $this->loadMiddleware();
 

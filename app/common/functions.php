@@ -12,6 +12,7 @@ use Fize\Framework\Facade\Lang;
 use Fize\Framework\Facade\Logger;
 use Fize\Framework\Facade\Route;
 use Fize\Framework\Facade\Session;
+use Fize\Framework\Facade\View;
 
 /**
  * 当前应用
@@ -190,7 +191,13 @@ function url(string $name, array $params = []): string
     return Route::create($name, $params);
 }
 
-function view()
+/**
+ * 返回视图渲染内容
+ * @param array       $assigns 指定变量赋值
+ * @param string|null $path    模板文件路径
+ * @return string
+ */
+function view(array $assigns = [], ?string $path = null): string
 {
-
+    return View::render($assigns, $path);
 }

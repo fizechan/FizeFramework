@@ -2,11 +2,12 @@
 
 namespace Fize\Framework\Facade;
 
+use Fize\View\ViewSingleton;
+
 /**
  * 视图
- * @todo 不是很想启用
  */
-class View
+class View extends ViewSingleton
 {
 
 }
