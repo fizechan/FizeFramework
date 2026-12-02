@@ -5,13 +5,13 @@ use Fize\Framework\App;
 use Fize\Framework\Facade\Boot;
 use Fize\Framework\Facade\Cache;
 use Fize\Framework\Facade\Config;
+use Fize\Framework\Facade\Cookie;
 use Fize\Framework\Facade\Db;
 use Fize\Framework\Facade\Env;
 use Fize\Framework\Facade\Lang;
 use Fize\Framework\Facade\Logger;
 use Fize\Framework\Facade\Route;
 use Fize\Framework\Facade\Session;
-use Fize\Web\Cookie;
 
 /**
  * 当前应用
@@ -25,7 +25,7 @@ function app(): App
 
 /**
  * 获取底层框架配置
- * @param string|null $key 如果指定该值，则返回该值指定的配置
+ * @param string|null $key 如果指定该值，则返回该值指定的配置。
  * @return mixed
  */
 function boot(?string $key = null)
@@ -36,7 +36,7 @@ function boot(?string $key = null)
 /**
  * 读取或设置缓存
  * @param string                $key   键名
- * @param mixed                 $value 键值，读取模式时，该参数指默认值
+ * @param mixed                 $value 键值，读取模式时，该参数指默认值。
  * @param DateInterval|int|null $ttl   以秒为单位的过期时长，设置模式时有效。
  * @param bool|null             $isSet 是否是设置模式，为null表示自动识别。
  * @return mixed 读取模式返回缓存值，设置模式返回布尔。
@@ -73,10 +73,30 @@ function config(string $name, ?string $key = null, $default = null)
     return Config::get($name, $key, $default);
 }
 
-function cookie()
+/**
+ * 获取或设置COOKIE
+ * @param string      $key    键名
+ * @param string|null $value  键值，读取模式时，该参数指默认值。
+ * @param array|int   $config 有效时长或临时指定的配置
+ * @param bool|null   $isSet  是否是设置模式，为null表示自动识别。
+ * @return false|string|void
+ */
+function cookie(string $key, ?string $value = null, $config = [], ?bool $isSet = null)
 {
-    Cookie::set();
-    Cookie::get();
+    if (is_null($isSet)) {
+        if ($value) {
+            $isSet = true;
+        } else {
+            $isSet = false;
+        }
+    }
+
+    if ($isSet) {
+        Cookie::set($key, $value, $config);
+    } else {
+        $default = $value;
+        return Cookie::get($key, $default, $config);
+    }
 }
 
 /**
@@ -84,7 +104,7 @@ function cookie()
  *
  * 支持链式调用
  * @param string      $name   表名
- * @param string|null $prefix 表前缀，默认为null表示使用当前前缀
+ * @param string|null $prefix 表前缀，默认为null表示使用当前前缀。
  * @return CoreDb
  */
 function db(string $name, ?string $prefix = null): CoreDb
@@ -137,7 +157,7 @@ function logger(string $level, string $message, array $context = [])
 /**
  * 获取或设置SESSION
  * @param string     $name  名称
- * @param mixed|null $value 值，读取模式时，该参数指默认值
+ * @param mixed|null $value 值，读取模式时，该参数指默认值。
  * @param bool|null  $isSet 是否是设置模式，为null表示自动识别。
  * @return mixed|void
  */

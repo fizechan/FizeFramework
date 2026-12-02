@@ -40,6 +40,16 @@ class Test2 extends CommonController
         echo 'admin/Test2/echo';
     }
 
+    public function tcookie()
+    {
+        $value = cookie('username');
+        if (!$value) {
+            cookie('username', '陈峰展');
+            echo "设置了COOKIE";
+        }
+        var_dump($value);
+    }
+
     public function tsession()
     {
         session('loginUser', '陈峰展');
