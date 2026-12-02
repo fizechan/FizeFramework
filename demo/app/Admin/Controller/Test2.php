@@ -39,4 +39,11 @@ class Test2 extends CommonController
         var_dump($_GET);
         echo 'admin/Test2/echo';
     }
+
+    public function tsession()
+    {
+        session('loginUser', '陈峰展');
+        $loginUser = session('loginUser');
+        var_dump($loginUser);
+    }
 }

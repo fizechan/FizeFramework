@@ -10,8 +10,8 @@ use Fize\Framework\Facade\Env;
 use Fize\Framework\Facade\Lang;
 use Fize\Framework\Facade\Logger;
 use Fize\Framework\Facade\Route;
+use Fize\Framework\Facade\Session;
 use Fize\Web\Cookie;
-use Fize\Web\Session;
 
 /**
  * 当前应用
@@ -134,10 +134,29 @@ function logger(string $level, string $message, array $context = [])
     Logger::log($level, $message, $context);
 }
 
-function session()
+/**
+ * 获取或设置SESSION
+ * @param string     $name  名称
+ * @param mixed|null $value 值，读取模式时，该参数指默认值
+ * @param bool|null  $isSet 是否是设置模式，为null表示自动识别。
+ * @return mixed|void
+ */
+function session(string $name, $value = null, ?bool $isSet = null)
 {
-    Session::set();
-    Session::get();
+    if (is_null($isSet)) {
+        if ($value) {
+            $isSet = true;
+        } else {
+            $isSet = false;
+        }
+    }
+
+    if ($isSet) {
+        Session::set($name, $value);
+    } else {
+        $default = $value;
+        return Session::get($name, $default);
+    }
 }
 
 /**
