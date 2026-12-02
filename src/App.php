@@ -178,7 +178,7 @@ class App
         }
         $this->container->set(Env::class, $this->env);
 
-        $this->config = new Config($this->boot->configPath());
+        $this->config = new Config($this->boot->configPath(), null, $this->boot->runtimePath());
         $this->container->set(Config::class, $this->config);
 
         date_default_timezone_set($this->config->get('app', 'timezone'));
@@ -187,6 +187,7 @@ class App
         if ($this->boot->get('module') !== true) {
             unset($routeConfig['module_aliases']);
         }
+        $routeConfig['cache_dir'] = $this->boot->runtimePath() . '/bootstrap/route';
         $this->route = new Route($routeConfig);
         $this->container->set(Route::class, $this->route);
 

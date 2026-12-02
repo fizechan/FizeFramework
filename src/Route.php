@@ -16,6 +16,10 @@ class Route
      */
     private array $rules;
 
+    private ?array $compiled = null;
+
+    private ?string $cacheDir;
+
     private string $suffix;
 
     private array $moduleAliases;
@@ -26,6 +30,7 @@ class Route
      */
     public function __construct(array $config = [])
     {
+        $this->cacheDir = $config['cache_dir'] ?? null;
         $this->rules = $config['rules'] ?? [];
         $this->suffix = $config['suffix'] ?? '';
         $this->moduleAliases = $config['module_aliases'] ?? [];
@@ -38,6 +43,10 @@ class Route
      */
     public function addRules(array $rules): void
     {
+        if (!$rules) {
+            return;
+        }
+        $this->compiled = null;
         $this->rules = array_replace($this->rules, $rules);
     }
 
@@ -85,18 +94,91 @@ class Route
         return [$path, $query];
     }
 
+    /** 按有序规则集缓存，公共规则和加载模块后的规则可分别复用。 */
+    private function compiledRules(): array
+    {
+        if ($this->compiled !== null) {
+            return $this->compiled;
+        }
+
+        $file = null;
+        if ($this->cacheDir !== null) {
+            $file = $this->cacheDir . '/v1-' . hash('sha256', serialize($this->rules)) . '.php';
+            if (is_file($file)) {
+                return $this->compiled = require $file;
+            }
+        }
+
+        $compiled = ['rules' => [], 'forward' => [], 'reverse' => []];
+        foreach ($this->rules as $pattern => $target) {
+            [$path, $fixed] = $this->splitTarget($target);
+            $id = count($compiled['rules']);
+            $compiled['rules'][] = [
+                'pattern' => $pattern,
+                'path' => $path,
+                'fixed' => $fixed,
+                'forward' => $this->compilePath($pattern),
+                'reverse' => $this->compilePath($path),
+            ];
+            foreach (['forward' => $pattern, 'reverse' => $path] as $direction => $template) {
+                $first = ltrim($template, '/')[0] ?? '';
+                // 以占位符起始的模板必须参与所有前缀的匹配。
+                $compiled[$direction][$first === '{' ? '*' : '=' . $first][] = $id;
+            }
+        }
+        if ($file !== null) {
+            $this->writeCompiled($file, $compiled);
+        }
+        return $this->compiled = $compiled;
+    }
+
+    private function writeCompiled(string $file, array $compiled): void
+    {
+        $dir = dirname($file);
+        if (!is_dir($dir) && !mkdir($dir, 0700, true) && !is_dir($dir)) {
+            return;
+        }
+        $tmp = tempnam($dir, '.route-');
+        if ($tmp === false) {
+            return;
+        }
+        try {
+            $data = "<?php\nreturn " . var_export($compiled, true) . ";\n";
+            if (file_put_contents($tmp, $data) === strlen($data)) {
+                rename($tmp, $file);
+            }
+        } finally {
+            if (is_file($tmp)) {
+                unlink($tmp);
+            }
+        }
+    }
+
+    private function candidates(string $direction, string $path): iterable
+    {
+        $compiled = $this->compiledRules();
+        $groups = $compiled[$direction];
+        $ids = $groups['=' . (ltrim($path, '/')[0] ?? '')] ?? [];
+        if (isset($groups['*'])) {
+            $ids = array_merge($ids, $groups['*']);
+            sort($ids, SORT_NUMERIC);
+        }
+        foreach ($ids as $id) {
+            yield $compiled['rules'][$id];
+        }
+    }
+
     private function matchRules(string $path): ?array
     {
-        foreach ($this->rules as $pattern => $target) {
-            $captures = $this->matchPath($pattern, $path);
+        foreach ($this->candidates('forward', $path) as $rule) {
+            $captures = $this->matchPath($rule['forward'], $path);
             if ($captures === null) {
                 continue;
             }
-            [$targetPath, $fixed] = $this->splitTarget($target);
             $path = preg_replace_callback(self::PLACEHOLDER, static function ($match) use ($captures) {
                 return $captures[$match[1]] ?? $match[0];
-            }, $targetPath);
-            return [$path, array_replace($captures, $fixed)];
+            }, $rule['path']);
+            return [$path, array_replace($captures, $rule['fixed'])];
         }
         return null;
     }
@@ -104,10 +186,9 @@ class Route
     /**
      * 转义模板的固定部分，占位符仅匹配一个非空路径片段。
      * @param string $template 模板
-     * @param string $path     路径
-     * @return array|null
+     * @return array
      */
-    private function matchPath(string $template, string $path): ?array
+    private function compilePath(string $template): array
     {
         $parts = preg_split(self::PLACEHOLDER, trim($template, '/'), -1, PREG_SPLIT_DELIM_CAPTURE);
         $regex = '';
@@ -120,7 +201,13 @@ class Route
                 $regex .= '([^/]+?)';
             }
         }
-        if (!preg_match('~^' . $regex . '$~D', trim($path, '/'), $matches)) {
+        return ['~^' . $regex . '$~D', $names];
+    }
+
+    private function matchPath(array $matcher, string $path): ?array
+    {
+        [$regex, $names] = $matcher;
+        if (!preg_match($regex, trim($path, '/'), $matches)) {
             return null;
         }
         $values = [];
@@ -160,16 +247,16 @@ class Route
             return $url;
         }
 
-        foreach ($this->rules as $pattern => $target) {
-            [$targetPath, $fixed] = $this->splitTarget($target);
-            $captures = $this->matchPath($targetPath, $path);
+        foreach ($this->candidates('reverse', $path) as $rule) {
+            $fixed = $rule['fixed'];
+            $captures = $this->matchPath($rule['reverse'], $path);
             if ($captures === null || array_diff_key($fixed, $params)) {
                 continue;
             }
             if (!$this->includes($params, array_intersect_key($captures, $params))) {
                 continue;
             }
-            $url = $this->render($pattern, array_replace($params, $captures), $fixed);
+            $url = $this->render($rule['pattern'], array_replace($params, $captures), $fixed);
             if ($url !== null) {
                 return $url;
             }

@@ -83,6 +83,43 @@ class TestRoute extends TestCase
         self::assertSame('更多 结果', $_GET['q']);
     }
 
+    public function testCompiledCacheKeepsRuleOrderAndUpdatesAfterOverride()
+    {
+        $dir = sys_get_temp_dir() . '/fize-route-' . bin2hex(random_bytes(8));
+        $config = [
+            'cache_dir' => $dir,
+            'rules' => [
+                '/{section}/list' => '/Admin/{section}',
+                '/news/list' => '/Index/list',
+            ],
+        ];
+        try {
+            $route = new Route($config);
+            self::assertSame('/Admin/news', $route->resolvePath('/news/list'));
+            $files = glob($dir . '/*.php');
+            self::assertCount(1, $files);
+            $inode = fileinode($files[0]);
+
+            $warm = new Route($config);
+            self::assertSame('/news/list', $warm->create('/Admin/news'));
+            self::assertSame('/Admin/news', $warm->resolvePath('/news/list'));
+            clearstatcache();
+            self::assertSame($inode, fileinode($files[0]));
+
+            $warm->addRules(['/{section}/list' => '/Reports/{section}']);
+            self::assertSame('/Reports/news', $warm->resolvePath('/news/list'));
+            self::assertSame('/news/list', $warm->create('/Reports/news'));
+            self::assertCount(2, glob($dir . '/*.php'));
+        } finally {
+            foreach (glob($dir . '/*.php') as $file) {
+                unlink($file);
+            }
+            if (is_dir($dir)) {
+                rmdir($dir);
+            }
+        }
+    }
+
     public function testMissingExplicitPlaceholder()
     {
         $this->expectException(InvalidArgumentException::class);
