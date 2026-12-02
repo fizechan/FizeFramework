@@ -5,6 +5,7 @@ namespace App\Admin\Controller;
 use Fize\Framework\Controller\CommonController;
 use Fize\Framework\Facade\Cache;
 use Fize\Framework\Facade\Request;
+use Fize\Framework\Response;
 use Psr\Log\LogLevel;
 
 class Test2 extends CommonController
@@ -69,5 +70,28 @@ class Test2 extends CommonController
     {
         $ip = Request::ip();
         var_dump($ip);
+    }
+
+    public function tresponse()
+    {
+        $data = [
+            'key1' => '陈',
+            'key2' => '峰',
+            'key3' => '展',
+            'age'  => 37
+        ];
+        return $data;
+    }
+
+    public function tresponse2()
+    {
+        $data = [
+            'key1' => '陈',
+            'key2' => '峰',
+            'key3' => '展',
+            'age'  => 37
+        ];
+        $response = Response::json($data);
+        return $response;
     }
 }
