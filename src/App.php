@@ -3,7 +3,6 @@
 namespace Fize\Framework;
 
 use Closure;
-use Fize\Database\Db;
 use Fize\Exception\NotSetException\ParameterNotSetException;
 use Fize\Exception\RuntimeException;
 use Fize\Framework\Exception\ActionNotFoundException;
@@ -11,6 +10,7 @@ use Fize\Framework\Exception\ControllerNotFoundException;
 use Fize\Framework\Exception\ModuleNotFoundException;
 use Fize\Framework\Facade\Cache;
 use Fize\Framework\Facade\Cookie;
+use Fize\Framework\Facade\Db;
 use Fize\Framework\Facade\Logger;
 use Fize\Framework\Facade\Request;
 use Fize\Framework\Facade\Session;
