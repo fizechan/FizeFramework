@@ -3,6 +3,7 @@
 use Fize\Cache\Cache;
 use Fize\Database\Core\Db as CoreDb;
 use Fize\Framework\App;
+use Fize\Framework\Facade\Boot;
 use Fize\Framework\Facade\Config;
 use Fize\Framework\Facade\Db;
 use Fize\Framework\Facade\Env;
@@ -20,6 +21,16 @@ use Fize\Web\Session;
 function app(): App
 {
     return App::getInstance();
+}
+
+/**
+ * 获取底层框架配置
+ * @param string|null $key 如果指定该值，则返回该值指定的配置
+ * @return mixed
+ */
+function boot(?string $key = null)
+{
+    return Boot::get($key);
 }
 
 function cache()

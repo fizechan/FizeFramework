@@ -5,6 +5,7 @@ namespace Fize\Framework\Handler;
 use Fize\Exception\DataException;
 use Fize\Exception\HttpException\HttpResponseException;
 use Fize\Exception\NotFoundException\PageNotFoundException;
+use Fize\Framework\Facade\Boot;
 use Fize\Framework\Facade\Logger;
 use Fize\View\ViewFactory;
 use Fize\Web\Response;
@@ -47,8 +48,12 @@ class ExceptionHandler implements ExceptionHandlerInterface
             ]));
             $appdir = dirname(__FILE__, 3) . '/app';
             $view = ViewFactory::create('PHP', ['view' => $appdir . '/view']);
-            $view->assign('exception', $exception);
-            $response = Response::html($view->render('handler_exception'));
+            $template = 'page_500';
+            if (Boot::get('debug') === true) {
+                $view->assign('exception', $exception);
+                $template = 'handler_exception';
+            }
+            $response = Response::html($view->render($template));
             $response->withStatus(500)->send();
         }
     }
