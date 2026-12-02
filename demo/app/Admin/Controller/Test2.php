@@ -4,6 +4,7 @@ namespace App\Admin\Controller;
 
 use Fize\Framework\Controller\CommonController;
 use Fize\Framework\Facade\Cache;
+use Psr\Log\LogLevel;
 
 class Test2 extends CommonController
 {
@@ -55,5 +56,11 @@ class Test2 extends CommonController
         session('loginUser', '陈峰展');
         $loginUser = session('loginUser');
         var_dump($loginUser);
+    }
+
+    public function tlogger()
+    {
+        logger(LogLevel::INFO, "测试一下！");
+        echo "测试Logger组件.";
     }
 }
