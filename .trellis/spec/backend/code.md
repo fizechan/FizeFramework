@@ -4,7 +4,7 @@
 
 ## 必须遵守
 
-- **Env / Config / Url 保持实例**。服务从 `App` 或容器取。见 [bootstrap-and-services.md](./bootstrap-and-services.md)
+- **Env / Config / Url 保持实例**。服务从 `App` 或容器取。见 [bootstrap.md](./bootstrap.md)
 - **配置是数据**。`app/config` 与应用 `config` 只 `return` 数组 + `%placeholder%`
 - **中文注释、英文标识符**，与现有 `src/` 一致
 - **构造注入或 `App` 定位**，不要给业务对象塞容器
