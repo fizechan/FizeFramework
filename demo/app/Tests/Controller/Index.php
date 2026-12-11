@@ -3,13 +3,12 @@
 
 namespace App\Tests\Controller;
 
-use Fize\Framework\Controller;
-use Fize\Framework\Config;
+use Fize\Framework\Controller\CommonController;
 use Fize\View\View;
 use Fize\Web\Response;
 
 
-class Index extends Controller
+class Index extends CommonController
 {
 
     public function index()
@@ -29,7 +28,7 @@ class Index extends Controller
 
     public function config()
     {
-        $config = Config::get('app');
+        $config = $this->app->config->get('app');
         var_dump($config);
     }
 

@@ -3,7 +3,7 @@
 
 namespace Fize\Framework\Handler;
 
-use Fize\Log\Log;
+use Fize\Framework\Facade\Logger;
 use Fize\View\ViewFactory;
 use Fize\Web\Response;
 
@@ -21,17 +21,24 @@ class ErrorHandler implements ErrorHandlerInterface
      * @param int         $errline 发生错误的行号
      * @return bool 返回true表示不触发系统默认错误处理器
      */
-    public function run(int $errno, string $errstr, string $errfile = null, int $errline = 0): bool
+    public function run(int $errno, string $errstr, ?string $errfile = null, int $errline = 0): bool
     {
-        Log::error("[$errno]$errstr : $errfile Line: $errline");
-        $appdir = dirname(__FILE__, 3) . '/app';
-        $view = ViewFactory::create('PHP', ['view' => $appdir . '/view']);
-        $view->assign('errno', $errno);
-        $view->assign('errstr', $errstr);
-        $view->assign('errfile', $errfile);
-        $view->assign('errline', $errline);
-        $response = Response::html($view->render('error_handler'));
-        $response->withStatus(500)->send();
-        return false;
+        Logger::error(lang('[{code}] {message} : {file}, Line: {line}.', [
+            'code' => $errno,
+            'message' => $errstr,
+            'file' => $errfile,
+            'line' => $errline,
+        ]));
+
+//        $appdir = dirname(__FILE__, 3) . '/app';
+//        $view = ViewFactory::create('PHP', ['view' => $appdir . '/view']);
+//        $view->assign('errno', $errno);
+//        $view->assign('errstr', $errstr);
+//        $view->assign('errfile', $errfile);
+//        $view->assign('errline', $errline);
+//        $response = Response::html($view->render('handler_error'));
+//        $response->withStatus(500)->send();
+
+        return true;
     }
 }

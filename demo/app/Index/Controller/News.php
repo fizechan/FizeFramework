@@ -1,11 +1,10 @@
 <?php
 
-
 namespace App\Index\Controller;
 
-use Fize\Framework\Controller;
+use Fize\Framework\Controller\CommonController;
 
-class News extends Controller
+class News extends CommonController
 {
 
     public function details($id)

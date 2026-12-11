@@ -24,11 +24,14 @@ class ModuleNotFoundException extends NotFoundException
      * @param int            $code     错误码
      * @param Throwable|null $previous 上个异常
      */
-    public function __construct($module, string $path = null, string $message = "", int $code = 0, Throwable $previous = null)
+    public function __construct($module, ?string $path = null, string $message = "", int $code = 0, ?Throwable $previous = null)
     {
         $this->module = $module;
         if (is_null($path)) {
             $path = $module;
+        }
+        if ($message === '') {
+            $message = lang('Module not found: {path}', ['path' => $path]);
         }
         parent::__construct($path, $message, $code, $previous);
     }

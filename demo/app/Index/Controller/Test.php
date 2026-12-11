@@ -3,11 +3,11 @@
 
 namespace App\Index\Controller;
 
-use Fize\Framework\Controller;
 use Fize\Framework\App;
+use Fize\Framework\Controller\CommonController;
 
 
-class Test extends Controller
+class Test extends CommonController
 {
     public function __construct()
     {
