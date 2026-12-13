@@ -25,7 +25,7 @@ class ActionNotFoundException extends NotFoundException
     /**
      * @var string 操作
      */
-    protected $action;
+    protected string $action;
 
     /**
      * 初始化
