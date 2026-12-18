@@ -63,6 +63,29 @@ function cache(string $key, $value = null, $ttl = null, ?bool $isSet = null)
 }
 
 /**
+ * 获取一个缓存
+ * @param string $key     键名
+ * @param mixed  $default 默认值
+ * @return mixed
+ */
+function cache_get(string $key, $default = null)
+{
+    return Cache::get($key, $default);
+}
+
+/**
+ * 设置一个缓存
+ * @param string                $key   键名
+ * @param mixed                 $value 值
+ * @param DateInterval|int|null $ttl   以秒为单位的过期时长
+ * @return bool
+ */
+function cache_set(string $key, $value, $ttl = null): bool
+{
+    return Cache::set($key, $value, $ttl);
+}
+
+/**
  * 获取配置
  * @param string      $name    配置名
  * @param string|null $key     键名，层级以.分隔
@@ -98,6 +121,35 @@ function cookie(string $key, ?string $value = null, $config = [], ?bool $isSet =
         $default = $value;
         return Cookie::get($key, $default, $config);
     }
+}
+
+/**
+ * 设置一个 cookie
+ *
+ * 参数 `$config` :
+ *   类型为 int 表示有效时长，array 表示临时指定的配置
+ * @param string    $key    键名
+ * @param string    $value  键值
+ * @param array|int $config 有效时长或临时指定的配置
+ */
+function cookie_set(string $key, string $value, $config = [])
+{
+    Cookie::set($key, $value, $config);
+}
+
+/**
+ * 获取指定 cookie 值
+ *
+ * 参数 `$config` :
+ *   附加和设置 cookie 时相同的配置才能获取到
+ * @param string      $key     cookie 名
+ * @param string|null $default 默认值
+ * @param array       $config  附加设置
+ * @return mixed
+ */
+function cookie_get(string $key, ?string $default = null, array $config = [])
+{
+    return Cookie::get($key, $default, $config);
 }
 
 /**
@@ -178,6 +230,27 @@ function session(string $name, $value = null, ?bool $isSet = null)
         $default = $value;
         return Session::get($name, $default);
     }
+}
+
+/**
+ * 设置一个 Session 值
+ * @param string $name  名称
+ * @param mixed  $value 值
+ */
+function session_set(string $name, $value)
+{
+    Session::set($name, $value);
+}
+
+/**
+ * 获取一个 Session 值
+ * @param string $name    名称
+ * @param mixed  $default 默认值
+ * @return mixed
+ */
+function session_get(string $name, $default = null)
+{
+    return Session::get($name, $default);
 }
 
 /**
